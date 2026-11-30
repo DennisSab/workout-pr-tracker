@@ -1,4 +1,5 @@
 import { auth, signIn } from "@/auth";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 export default async function LoginPage() {
@@ -28,6 +29,14 @@ export default async function LoginPage() {
             Continue with Google
           </button>
         </form>
+
+        <p className="mt-6 text-center text-sm text-gray-500">
+          Read how we handle your data in our{" "}
+          <Link href="/privacy" className="text-gray-300 underline hover:text-white">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </section>
     </main>
   );

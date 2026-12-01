@@ -10,6 +10,7 @@ import { getAuthenticatedUserId } from "@/lib/auth-user";
 import { NextResponse } from "next/server";
 import { findUserWorkout } from "@/lib/workout-read";
 import {
+  readJsonBody,
   unauthorizedResponse,
   workoutNotFoundResponse,
 } from "@/lib/api-responses";
@@ -52,8 +53,11 @@ export async function PUT(
     return unauthorizedResponse();
   }
   const { id } = await context.params;
-  const body = await req.json();
-  const parsedWorkout = parseWorkoutPayload(body);
+  const body = await readJsonBody(req);
+  if (!body.success) {
+    return body.response;
+  }
+  const parsedWorkout = parseWorkoutPayload(body.data);
 
   if (!parsedWorkout.success) {
     return NextResponse.json(

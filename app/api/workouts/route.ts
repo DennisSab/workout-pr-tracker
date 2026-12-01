@@ -7,7 +7,7 @@ import {
 import { getAuthenticatedUserId } from "@/lib/auth-user";
 import { NextResponse } from "next/server";
 import { listUserWorkouts } from "@/lib/workout-read";
-import { unauthorizedResponse } from "@/lib/api-responses";
+import { readJsonBody, unauthorizedResponse } from "@/lib/api-responses";
 import { rejectCrossOriginRequest } from "@/lib/request-origin";
 
 // ✅ GET ALL WORKOUTS
@@ -33,8 +33,11 @@ export async function POST(req: Request) {
     return unauthorizedResponse();
   }
 
-  const body = await req.json();
-  const parsedWorkout = parseWorkoutPayload(body);
+  const body = await readJsonBody(req);
+  if (!body.success) {
+    return body.response;
+  }
+  const parsedWorkout = parseWorkoutPayload(body.data);
 
   if (!parsedWorkout.success) {
     return NextResponse.json(

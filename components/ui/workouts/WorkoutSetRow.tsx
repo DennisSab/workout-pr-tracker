@@ -14,6 +14,11 @@ type WorkoutSetRowProps = {
   canRemove: boolean;
 };
 
+// Inputs use text-base (16px): smaller text makes iOS Safari zoom in on focus.
+// min-h-11 keeps every control at least 44px tall, Apple's minimum touch target.
+const fieldClass =
+  "min-h-11 w-full min-w-0 rounded-lg bg-gray-700 px-3 text-base text-white outline-none ring-1 ring-transparent transition placeholder:text-gray-500 focus:ring-blue-500";
+
 export default function WorkoutSetRow({
   set,
   setIndex,
@@ -21,52 +26,76 @@ export default function WorkoutSetRow({
   onRemove,
   canRemove,
 }: WorkoutSetRowProps) {
+  const setNumber = setIndex + 1;
+  const isBodyweight = set.weight === null;
+
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="w-14 text-sm text-gray-400">Set {setIndex + 1}</div>
+    <div className="rounded-xl bg-gray-900/40 p-3">
+      <div className="flex items-center gap-2">
+        <span className="shrink-0 text-sm font-medium text-gray-300">
+          Set {setNumber}
+        </span>
 
-      <select
-        aria-label={`Set ${setIndex + 1} load type`}
-        value={set.weight === null ? "bodyweight" : "weighted"}
-        onChange={(event) => onChange(setIndex, "weight", event.target.value === "bodyweight" ? null : "")}
-        className="rounded-lg bg-gray-700 px-2 py-2 text-sm text-white outline-none focus:ring-1 focus:ring-blue-500"
-      >
-        <option value="weighted">Weighted</option>
-        <option value="bodyweight">Bodyweight</option>
-      </select>
+        <select
+          aria-label={`Set ${setNumber} load type`}
+          value={isBodyweight ? "bodyweight" : "weighted"}
+          onChange={(event) =>
+            onChange(
+              setIndex,
+              "weight",
+              event.target.value === "bodyweight" ? null : ""
+            )
+          }
+          className="min-h-11 min-w-0 rounded-lg bg-gray-700 px-3 text-base text-white outline-none focus:ring-1 focus:ring-blue-500"
+        >
+          <option value="weighted">Weighted</option>
+          <option value="bodyweight">Bodyweight</option>
+        </select>
 
-      {set.weight !== null && (
-      <input
-        aria-label={`Set ${setIndex + 1} weight in kg`}
-        inputMode="decimal"
-        placeholder="Weight"
-        value={set.weight}
-        onChange={(event) =>
-          onChange(setIndex, "weight", event.target.value)
-        }
-        className="min-w-0 w-20 flex-1 rounded-lg bg-gray-700 px-3 py-2 text-white outline-none ring-1 ring-transparent transition focus:ring-blue-500"
-      />
-      )}
+        <button
+          type="button"
+          onClick={() => onRemove(setIndex)}
+          disabled={!canRemove}
+          aria-label={`Remove set ${setNumber}`}
+          className="ml-auto flex size-11 shrink-0 items-center justify-center rounded-lg text-xl text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:text-gray-600"
+        >
+          ✕
+        </button>
+      </div>
 
-      <input
-        aria-label={`Set ${setIndex + 1} reps`}
-        inputMode="numeric"
-        placeholder="Reps"
-        value={set.reps}
-        onChange={(event) =>
-          onChange(setIndex, "reps", event.target.value)
-        }
-        className="min-w-0 w-20 flex-1 rounded-lg bg-gray-700 px-3 py-2 text-white outline-none ring-1 ring-transparent transition focus:ring-blue-500"
-      />
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        {isBodyweight ? (
+          <div className="flex min-h-11 items-end pb-2.5 text-sm text-gray-400">
+            Bodyweight
+          </div>
+        ) : (
+          <label className="block">
+            <span className="mb-1 block text-xs text-gray-400">Weight (kg)</span>
+            <input
+              aria-label={`Set ${setNumber} weight in kg`}
+              inputMode="decimal"
+              placeholder="0"
+              value={set.weight ?? ""}
+              onChange={(event) =>
+                onChange(setIndex, "weight", event.target.value)
+              }
+              className={fieldClass}
+            />
+          </label>
+        )}
 
-      <button
-        type="button"
-        onClick={() => onRemove(setIndex)}
-        disabled={!canRemove}
-        className="rounded-lg px-2 py-2 text-sm text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:text-gray-500"
-      >
-        Remove
-      </button>
+        <label className="block">
+          <span className="mb-1 block text-xs text-gray-400">Reps</span>
+          <input
+            aria-label={`Set ${setNumber} reps`}
+            inputMode="numeric"
+            placeholder="0"
+            value={set.reps}
+            onChange={(event) => onChange(setIndex, "reps", event.target.value)}
+            className={fieldClass}
+          />
+        </label>
+      </div>
     </div>
   );
 }

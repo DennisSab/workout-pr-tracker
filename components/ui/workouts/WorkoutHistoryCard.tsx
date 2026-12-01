@@ -11,7 +11,7 @@ export default function WorkoutHistoryCard({
   workout,
 }: WorkoutHistoryCardProps) {
   return (
-    <article className="rounded-2xl bg-gray-800 p-5">
+    <article className="rounded-2xl bg-gray-800 p-4 sm:p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold">
@@ -25,7 +25,7 @@ export default function WorkoutHistoryCard({
         <div className="flex items-center gap-2">
           <Link
             href={`/workouts/${workout.id}/edit`}
-            className="rounded-lg px-3 py-2 text-sm font-medium text-blue-300 transition hover:bg-blue-500/10"
+            className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-blue-300 transition hover:bg-blue-500/10"
           >
             Edit
           </Link>

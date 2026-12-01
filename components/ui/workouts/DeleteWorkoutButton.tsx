@@ -47,7 +47,7 @@ export default function DeleteWorkoutButton({
         type="button"
         onClick={handleDelete}
         disabled={isPending}
-        className="rounded-lg px-3 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:text-gray-500"
+        className="min-h-11 rounded-lg px-3 text-sm font-medium text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:text-gray-500"
       >
         {isPending ? "Deleting..." : "Delete"}
       </button>

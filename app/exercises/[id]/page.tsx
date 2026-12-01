@@ -38,9 +38,9 @@ export default async function ExercisePage({
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-gray-900 p-6 text-white">
+      <main className="min-h-screen bg-gray-900 px-4 py-6 text-white sm:p-6">
         <div className="mx-auto max-w-4xl">
-          <h1 className="text-3xl font-bold">{exercise.name}</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">{exercise.name}</h1>
 
           <p className="mt-2 text-gray-400">
             {exercise.muscleGroup}

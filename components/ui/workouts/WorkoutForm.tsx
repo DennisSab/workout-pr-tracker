@@ -151,10 +151,10 @@ export default function WorkoutForm({
   }
 
   return (
-    <main className="min-h-screen bg-gray-900 p-6 text-white">
+    <main className="min-h-screen bg-gray-900 px-4 py-6 text-white sm:p-6">
       <div className="mx-auto max-w-3xl">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold">{title}</h1>
+          <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
           <p className="mt-2 text-gray-400">{description}</p>
         </div>
 
@@ -175,7 +175,7 @@ export default function WorkoutForm({
                       date: event.target.value,
                     }))
                   }
-                  className="w-full rounded-lg bg-gray-700 px-3 py-2 text-white outline-none ring-1 ring-transparent transition focus:ring-blue-500"
+                  className="block min-h-11 w-full min-w-0 appearance-none rounded-lg bg-gray-700 px-3 py-2 text-left text-base text-white outline-none ring-1 ring-transparent transition focus:ring-blue-500"
                 />
               </div>
 
@@ -194,7 +194,7 @@ export default function WorkoutForm({
                   }
                   rows={3}
                   placeholder="Workout notes"
-                  className="w-full rounded-lg bg-gray-700 px-3 py-2 text-white outline-none ring-1 ring-transparent transition focus:ring-blue-500"
+                  className="w-full rounded-lg bg-gray-700 px-3 py-2 text-base text-white outline-none ring-1 ring-transparent transition focus:ring-blue-500"
                 />
               </div>
             </div>

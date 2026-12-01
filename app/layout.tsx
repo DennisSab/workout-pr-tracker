@@ -7,9 +7,12 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+// Only used through Tailwind's font-mono, which no page uses yet, so don't
+// preload it on every page view.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -38,7 +41,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
+        {children}
+      </body>
     </html>
   );
 }

@@ -121,3 +121,15 @@ Before any production migration:
 7. Securely destroy the restore-test project and any plaintext exports according to the retention policy. Keep the encrypted backup and restore report in approved storage.
 
 Dashboard physical-backup restores and PITR can be suitable on eligible paid plans, but also test the actual recovery path offered by the project's plan. Logical restores have Supabase-specific caveats for managed schemas, extensions, custom roles, Vault/encryption, Realtime publications, and Storage; follow the current official guide rather than treating a successful dump command as proof of recoverability.
+
+## Moving V1 workouts to a Google account (one-off, #19)
+
+V1 attached every workout to the first `User` row, so production V1 workouts belong to a legacy user with no email and no Google `Account`. V2 never claims them automatically. `scripts/move-legacy-workouts.mjs` moves them explicitly, and only from a legacy user to a user with exactly one Google account. Nothing is deleted.
+
+The target comes from the environment, the same way as `npm run db:identify`: `DATABASE_ENV`, `SUPABASE_PROJECT_REF`, `DIRECT_URL` (session pooler), and the CA certificate. For production, export these in the shell; never write them to a file in the repository.
+
+1. Take and verify an encrypted production backup (runbook below).
+2. `node scripts/move-legacy-workouts.mjs --list` (read only) lists users with masked emails and workout counts. Pick the legacy id and your own Google-linked id.
+3. `node scripts/move-legacy-workouts.mjs --from <legacyId> --to <yourId>` is the read-only dry run. It prints the counts and the exact `--apply` arguments.
+4. Re-run with `--apply --expect-workouts <n> --confirm-project <ref>`. In one transaction it locks the rows, re-checks the dry run's count, moves them, and verifies the totals. Any mismatch rolls back.
+5. Sign in to the app and check that the workouts and PRs appear, and that another account still sees none.

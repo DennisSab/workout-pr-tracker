@@ -36,14 +36,15 @@ export default function WorkoutExerciseBlock({
   canRemoveExercise,
 }: WorkoutExerciseBlockProps) {
   return (
-    <section className="rounded-2xl bg-gray-800 p-4">
+    <section className="rounded-2xl bg-gray-800 p-3 sm:p-4">
       <div className="flex items-center justify-between gap-3">
         <select
           value={exercise.exerciseId}
           onChange={(event) =>
             onExerciseChange(exerciseIndex, event.target.value)
           }
-          className="w-full rounded-lg bg-gray-700 px-3 py-2 text-white outline-none ring-1 ring-transparent transition focus:ring-blue-500"
+          aria-label={`Exercise ${exerciseIndex + 1}`}
+          className="min-h-11 w-full min-w-0 rounded-lg bg-gray-700 px-3 text-base text-white outline-none ring-1 ring-transparent transition focus:ring-blue-500"
         >
           <option value="">Select Exercise</option>
           {exerciseOptions.map((option) => (
@@ -57,7 +58,7 @@ export default function WorkoutExerciseBlock({
           type="button"
           onClick={() => onRemoveExercise(exerciseIndex)}
           disabled={!canRemoveExercise}
-          className="rounded-lg px-3 py-2 text-sm text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:text-gray-500"
+          className="min-h-11 shrink-0 rounded-lg px-3 text-sm text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:text-gray-500"
         >
           Remove
         </button>
@@ -83,7 +84,7 @@ export default function WorkoutExerciseBlock({
       <button
         type="button"
         onClick={() => onAddSet(exerciseIndex)}
-        className="mt-4 w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700"
+        className="mt-4 min-h-11 w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700"
       >
         Add Set
       </button>

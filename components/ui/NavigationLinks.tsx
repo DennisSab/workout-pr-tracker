@@ -13,7 +13,7 @@ export default function NavigationLinks() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-wrap gap-2">
+    <nav className="grid grid-cols-3 gap-2 sm:flex">
       {navigationLinks.map((link) => {
         const isActive =
           link.href === "/"
@@ -24,7 +24,7 @@ export default function NavigationLinks() {
           <Link
             key={link.href}
             href={link.href}
-            className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+            className={`flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium transition ${
               isActive
                 ? "bg-blue-600 text-white"
                 : "bg-gray-900 text-gray-300 hover:bg-gray-800 hover:text-white"

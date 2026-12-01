@@ -22,12 +22,12 @@ export default async function WorkoutsPage() {
   return (
     <>
       <Navbar />
-      <main className="p-6 text-white bg-gray-900 min-h-screen">
-        <h1 className="text-3xl font-bold mb-6">Workout History</h1>
+      <main className="min-h-screen bg-gray-900 px-4 py-6 text-white sm:p-6">
+        <h1 className="mb-6 text-2xl font-bold sm:text-3xl">Workout History</h1>
 
         <Link
           href="/workouts/new"
-          className="mb-4 inline-block rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition hover:bg-blue-700"
+          className="mb-4 inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 font-medium text-white transition hover:bg-blue-700"
         >
           Create Workout
         </Link>

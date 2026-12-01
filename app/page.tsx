@@ -23,11 +23,11 @@ export default async function Home() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-gray-950 text-white px-5 py-8">
+      <main className="min-h-screen bg-gray-950 px-4 py-6 text-white sm:px-5 sm:py-8">
         <section className="mx-auto flex max-w-md flex-col gap-8">
-          <div className="mt-8">
+          <div className="sm:mt-8">
             <p className="text-sm text-gray-400">Welcome back</p>
-            <h1 className="mt-2 text-4xl font-bold leading-tight">
+            <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">
               Workout PR Tracker
             </h1>
             <p className="mt-3 text-gray-400">
@@ -41,21 +41,21 @@ export default async function Home() {
             <div className="mt-5 flex flex-col gap-3">
               <Link
                 href="/workouts/new"
-                className="block rounded-lg bg-blue-600 px-4 py-2 text-center font-medium text-white transition hover:bg-blue-700"
+                className="block rounded-lg bg-blue-600 px-4 py-3 text-center font-medium text-white transition hover:bg-blue-700"
               >
                 Start New Workout
               </Link>
 
               <Link
                 href="/workouts"
-                className="block rounded-lg bg-blue-600 px-4 py-2 text-center font-medium text-white transition hover:bg-blue-700"
+                className="block rounded-lg bg-blue-600 px-4 py-3 text-center font-medium text-white transition hover:bg-blue-700"
               >
                 Workout History
               </Link>
 
               <Link
                 href="/progress"
-                className="block rounded-lg bg-blue-600 px-4 py-2 text-center font-medium text-white transition hover:bg-blue-700"
+                className="block rounded-lg bg-blue-600 px-4 py-3 text-center font-medium text-white transition hover:bg-blue-700"
               >
                 View Progress
               </Link>

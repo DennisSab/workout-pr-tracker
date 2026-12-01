@@ -23,8 +23,8 @@ export default function WorkoutCalendar({ dates, today }: WorkoutCalendarProps) 
         <div aria-hidden="true" className="grid shrink-0 grid-rows-7 gap-1 pt-12 text-[10px] leading-3">
           {weekdays.map((day) => <span key={day} className="h-3 text-gray-400">{day}</span>)}
         </div>
-        <div tabIndex={0} role="region" aria-label="Workout calendar, scroll horizontally to see all dates" className="min-w-0 overflow-x-auto pb-2 focus-visible:outline-2 focus-visible:outline-blue-500">
-          <div className="grid w-max gap-x-1 pr-6" style={{ gridTemplateColumns: `repeat(${weeks.length}, 0.75rem)` }}>
+        <div tabIndex={0} role="region" aria-label="Workout calendar, newest weeks first, scroll horizontally to see earlier dates" className="min-w-0 overflow-x-auto pb-2 [direction:rtl] focus-visible:outline-2 focus-visible:outline-blue-500">
+          <div className="grid w-max gap-x-1 pr-6 [direction:ltr]" style={{ gridTemplateColumns: `repeat(${weeks.length}, 0.75rem)` }}>
             {months.map((month, index) => (
               <div key={month.key} className="relative h-12 text-[10px] text-gray-400" style={{ gridColumn: month.column, gridRow: 1 }}>
                 {index === 0 || month.year !== months[index - 1].year ? <span className="absolute top-0 text-gray-300">{month.year}</span> : null}

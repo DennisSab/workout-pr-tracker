@@ -21,10 +21,10 @@ export default async function ProgressPage() {
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-gray-900 p-6 text-white">
+      <main className="min-h-screen bg-gray-900 px-4 py-6 text-white sm:p-6">
         <div className="mx-auto max-w-5xl">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold">Progress</h1>
+            <h1 className="text-2xl font-bold sm:text-3xl">Progress</h1>
 
             <p className="mt-2 text-gray-400">
               Your exercise performance and training history.
@@ -32,7 +32,7 @@ export default async function ProgressPage() {
           </div>
 
           {exerciseStats.length === 0 ? (
-            <div className="rounded-xl bg-gray-800 p-6 text-gray-400">
+            <div className="rounded-xl bg-gray-800 p-4 text-gray-400 sm:p-6">
               No workout data yet.
             </div>
           ) : (

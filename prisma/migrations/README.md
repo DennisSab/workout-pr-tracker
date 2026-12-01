@@ -26,3 +26,13 @@ are preserved; this migration intentionally only changes WorkoutSet.weight.
 Null means bodyweight. Existing positive numeric weights retain their meaning.
 Reinstating NOT NULL after bodyweight rows exist is not a safe automatic rollback;
 do not convert nulls to zero to reverse this migration.
+
+# Catalog additions
+
+`20261202090000_add_catalog_exercises` (#1) is data-only: it inserts four
+exercises with fixed IDs and skips any whose name already exists
+(case-insensitive). It never updates or deletes, so existing workouts and sets
+are untouched. `scripts/sync-exercise-catalog.mjs` and
+`scripts/canonical-exercises.json` describe the one-time initial catalog used
+by the historical import; add later catalog changes as additive migrations
+like this one.

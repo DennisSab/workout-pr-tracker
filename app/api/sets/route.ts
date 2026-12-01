@@ -8,6 +8,7 @@ import {
   WorkoutNotFoundError,
 } from "@/lib/workout-write";
 import {
+  readJsonBody,
   unauthorizedResponse,
   workoutNotFoundResponse,
 } from "@/lib/api-responses";
@@ -24,19 +25,23 @@ export async function POST(req: Request) {
     return unauthorizedResponse();
   }
 
-  const body = await req.json();
-  const values = parseSetValues(body);
-  if (!values || typeof body.workoutId !== "string" || !body.workoutId.trim() ||
-      typeof body.exerciseId !== "string" || !body.exerciseId.trim() ||
-      !Number.isSafeInteger(body.setNumber) || body.setNumber < 1) {
+  const body = await readJsonBody(req);
+  if (!body.success) {
+    return body.response;
+  }
+  const { workoutId, exerciseId, setNumber } = body.data;
+  const values = parseSetValues(body.data);
+  if (!values || typeof workoutId !== "string" || !workoutId.trim() ||
+      typeof exerciseId !== "string" || !exerciseId.trim() ||
+      typeof setNumber !== "number" || !Number.isSafeInteger(setNumber) || setNumber < 1) {
     return NextResponse.json({ error: "A workout, exercise, positive set number and reps, and a positive weight or explicit null for bodyweight are required." }, { status: 400 });
   }
 
   try {
     const set = await createWorkoutSet(prisma, userId, {
-      workoutId: body.workoutId,
-      exerciseId: body.exerciseId,
-      setNumber: body.setNumber,
+      workoutId,
+      exerciseId,
+      setNumber,
       ...values,
     });
 

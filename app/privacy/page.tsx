@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = "sampanintenis@gmail.com";
-const LAST_UPDATED = "30 November 2026";
+const LAST_UPDATED = "3 December 2026";
 
 function Section({
   title,
@@ -97,9 +97,15 @@ export default function PrivacyPage() {
 
         <Section title="Your choices">
           <p>
-            You can stop using WorkoutPR at any time and remove its access from
-            your Google account settings. To get a copy of your data or have
-            your account and workouts deleted, email{" "}
+            When signed in, the Account page lets you download your workouts as a
+            spreadsheet file, or delete your account. Deleting removes your
+            account, sign-in details, workouts and sets from the app&apos;s
+            database right away. Copies in encrypted backups are not edited and
+            are only used to recover from a failure.
+          </p>
+          <p>
+            You can also remove WorkoutPR&apos;s access from your Google account
+            settings. For anything else about your data, email{" "}
             <a
               href={`mailto:${CONTACT_EMAIL}`}
               className="text-blue-400 underline hover:text-blue-300"

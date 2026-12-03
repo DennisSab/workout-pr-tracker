@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
+import Spinner from "@/components/ui/Spinner";
 import { usePathname } from "next/navigation";
 
 const navigationLinks = [
@@ -8,6 +9,12 @@ const navigationLinks = [
   { href: "/workouts", label: "Workouts" },
   { href: "/progress", label: "Progress" },
 ];
+
+// Shows on the tapped tab while its page is still loading.
+function PendingSpinner() {
+  const { pending } = useLinkStatus();
+  return pending ? <Spinner /> : null;
+}
 
 export default function NavigationLinks() {
   const pathname = usePathname();
@@ -24,13 +31,14 @@ export default function NavigationLinks() {
           <Link
             key={link.href}
             href={link.href}
-            className={`flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium transition ${
+            className={`flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium transition ${
               isActive
                 ? "bg-blue-600 text-white"
                 : "bg-gray-900 text-gray-300 hover:bg-gray-800 hover:text-white"
             }`}
           >
             {link.label}
+            <PendingSpinner />
           </Link>
         );
       })}

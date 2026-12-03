@@ -1,5 +1,6 @@
 import { auth, signOut } from "@/auth";
 import NavigationLinks from "@/components/ui/NavigationLinks";
+import SubmitButton from "@/components/ui/SubmitButton";
 import Link from "next/link";
 
 export default async function Navbar() {
@@ -33,12 +34,12 @@ export default async function Navbar() {
                 await signOut({ redirectTo: "/login" });
               }}
             >
-              <button
-                type="submit"
+              <SubmitButton
+                pendingLabel="Signing out..."
                 className="min-h-11 rounded-lg border border-gray-700 px-3 font-medium text-gray-200 transition hover:bg-gray-800"
               >
                 Sign out
-              </button>
+              </SubmitButton>
             </form>
           </div>
         ) : null}

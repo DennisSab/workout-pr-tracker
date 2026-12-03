@@ -1,4 +1,5 @@
 import { auth, signIn } from "@/auth";
+import SubmitButton from "@/components/ui/SubmitButton";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -22,12 +23,12 @@ export default async function LoginPage() {
           }}
           className="mt-8"
         >
-          <button
-            type="submit"
+          <SubmitButton
+            pendingLabel="Opening Google..."
             className="w-full rounded-lg bg-white px-4 py-3 font-semibold text-gray-950 transition hover:bg-gray-200"
           >
             Continue with Google
-          </button>
+          </SubmitButton>
         </form>
 
         <p className="mt-6 text-center text-sm text-gray-500">

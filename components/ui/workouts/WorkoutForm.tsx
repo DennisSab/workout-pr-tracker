@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, useTransition } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import Spinner from "@/components/ui/Spinner";
 import { getLocalCalendarDate } from "@/lib/local-date";
 import { fillFromLast, rowsForExercise, type LastPerformance } from "@/lib/last-performance";
 import WorkoutExerciseBlock from "@/components/ui/workouts/WorkoutExerciseBlock";
@@ -38,7 +39,9 @@ export default function WorkoutForm({
   lastPerformances,
 }: WorkoutFormProps) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isSaving, setIsSaving] = useState(false);
+  // Set synchronously, so a second tap can't slip in before the re-render.
+  const saving = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [values, setValues] = useState<WorkoutFormValues>(initialValues);
   const localDefaultDate = useSyncExternalStore(
@@ -120,38 +123,48 @@ export default function WorkoutForm({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving.current) return;
+    saving.current = true;
+    setIsSaving(true);
     setError(null);
 
     const endpoint =
       mode === "create" ? "/api/workouts" : `/api/workouts/${workoutId}`;
     const method = mode === "create" ? "POST" : "PUT";
 
-    startTransition(() => {
-      void (async () => {
-        const response = await fetch(endpoint, {
-          method,
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            ...values,
-            date: values.date || localDefaultDate,
-          }),
-        });
+    function fail(message: string) {
+      setError(message);
+      saving.current = false;
+      setIsSaving(false);
+    }
 
-        if (!response.ok) {
-          const body = (await response.json().catch(() => null)) as
-            | { error?: string }
-            | null;
+    try {
+      const response = await fetch(endpoint, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...values,
+          date: values.date || localDefaultDate,
+        }),
+      });
 
-          setError(body?.error ?? "Unable to save workout.");
-          return;
-        }
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as
+          | { error?: string }
+          | null;
+        fail(body?.error ?? "Unable to save workout.");
+        return;
+      }
+    } catch {
+      fail("No connection. Check Workouts before saving again.");
+      return;
+    }
 
-        router.push("/workouts");
-        router.refresh();
-      })();
-    });
+    // Stay in the saving state until the next page replaces this one.
+    router.push("/workouts");
+    router.refresh();
   }
 
   return (
@@ -254,10 +267,11 @@ export default function WorkoutForm({
 
           <button
             type="submit"
-            disabled={isPending}
-            className="w-full rounded-lg bg-blue-600 px-4 py-3 text-lg font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-800"
+            disabled={isSaving}
+            aria-busy={isSaving}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-lg font-semibold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:bg-blue-800"
           >
-            {isPending ? "Saving..." : submitLabel}
+            {isSaving ? <><Spinner />Saving...</> : submitLabel}
           </button>
         </form>
       </div>

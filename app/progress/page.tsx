@@ -1,4 +1,5 @@
 import { buildProgressStats } from "@/lib/workout-progress";
+import { buildExerciseTrend, type TrendSet } from "@/lib/exercise-trend";
 import Navbar from "@/components/ui/Navbar";
 import prisma from "@/lib/prisma";
 import ExerciseCard from "@/components/ui/progress/ExerciseCard";
@@ -16,6 +17,15 @@ export default async function ProgressPage() {
   const userId = await requirePageUserId();
   const workouts = await getWorkouts(userId);
   const exerciseStats = buildProgressStats(workouts);
+
+  const setsByExercise = new Map<string, TrendSet[]>();
+  for (const workout of workouts) {
+    for (const set of workout.sets) {
+      const sets = setsByExercise.get(set.exercise.id) ?? [];
+      sets.push({ workoutId: workout.id, date: workout.date, reps: set.reps, weight: set.weight });
+      setsByExercise.set(set.exercise.id, sets);
+    }
+  }
 
   return (
     <>
@@ -49,6 +59,7 @@ export default async function ProgressPage() {
                   lastTrained={exercise.lastTrained}
                   lastWorkout={exercise.lastWorkout}
                   previousWorkout={exercise.previousWorkout}
+                  trend={buildExerciseTrend(setsByExercise.get(exercise.exerciseId) ?? [])}
                 />
               ))}
             </div>

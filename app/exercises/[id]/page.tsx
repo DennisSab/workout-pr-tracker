@@ -1,4 +1,6 @@
 import Navbar from "@/components/ui/Navbar";
+import ExerciseCharts from "@/components/ui/charts/ExerciseCharts";
+import { buildExerciseTrend } from "@/lib/exercise-trend";
 import ExerciseStatsGrid from "@/components/ui/exercise-details/ExerciseStatsGrid";
 import WorkoutHistoryList from "@/components/ui/exercise-details/WorkoutHistoryList";
 import prisma from "@/lib/prisma";
@@ -33,6 +35,14 @@ export default async function ExercisePage({
 
   const stats = buildExerciseStats(exercise.sets);
   const workoutHistory = groupWorkoutHistory(exercise.sets);
+  const trend = buildExerciseTrend(
+    exercise.sets.map((set) => ({
+      workoutId: set.workoutId,
+      date: set.workout.date,
+      reps: set.reps,
+      weight: set.weight,
+    }))
+  );
 
   return (
     <>
@@ -48,6 +58,10 @@ export default async function ExercisePage({
 
           <div className="mt-8">
             <ExerciseStatsGrid stats={stats} />
+          </div>
+
+          <div className="mt-8">
+            <ExerciseCharts trend={trend} />
           </div>
 
           <div className="mt-8 rounded-2xl border border-gray-700 bg-gray-800 p-5">

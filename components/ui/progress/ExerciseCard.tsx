@@ -1,6 +1,8 @@
 import MetricCard from "./MetricCard";
 import PerformanceCard from "./PerformanceCard";
 import Link from "next/link";
+import Sparkline from "@/components/ui/charts/Sparkline";
+import type { ExerciseTrend } from "@/lib/exercise-trend";
 
 type Performance = {
   weight: number | null;
@@ -18,6 +20,7 @@ type ExerciseCardProps = {
   lastTrained: Date;
   lastWorkout: Performance | null;
   previousWorkout: Performance | null;
+  trend: ExerciseTrend;
 };
 
 export default function ExerciseCard({
@@ -30,6 +33,7 @@ export default function ExerciseCard({
   lastTrained,
   lastWorkout,
   previousWorkout,
+  trend,
 }: ExerciseCardProps) {
   const performanceDifference =
     lastWorkout && previousWorkout && lastWorkout.weight !== null && previousWorkout.weight !== null
@@ -41,7 +45,10 @@ export default function ExerciseCard({
       href={`/exercises/${exerciseId}`}
       className="block rounded-2xl border border-gray-700 bg-gray-800 p-5 transition hover:border-gray-500 hover:bg-gray-750"
     >
-      <h2 className="mb-5 text-xl font-semibold">{exerciseName}</h2>
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="min-w-0 text-xl font-semibold">{exerciseName}</h2>
+        <Sparkline trend={trend} />
+      </div>
 
       <div className="grid grid-cols-2 gap-3">
         <MetricCard

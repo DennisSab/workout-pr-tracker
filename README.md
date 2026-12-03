@@ -30,6 +30,8 @@ Mobile-first, and installable to your phone's home screen.
 - **Log workouts.** Each workout has a date and notes, plus any number of exercises and sets. Sets are *weighted* (kg × reps) or *bodyweight* (reps).
 - **Personal records.** Every exercise shows its PR, and the set that set it is highlighted in the history.
 - **Progress per exercise.** PR, total volume, sets, sessions, last trained, and the change from the previous session.
+- **Charts.** Top set, estimated 1RM and volume over time for every exercise, with trend sparklines.
+- **Your data.** Download everything as CSV, or delete your account.
 - **Consistency calendar.** A contribution-style heatmap of workout days, with current and longest streaks.
 - **Edit and delete** any workout.
 - **Google sign-in.** Each user sees only their own data.

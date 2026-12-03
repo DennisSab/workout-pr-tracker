@@ -11,6 +11,7 @@ Current state of WorkoutPR's security controls and known gaps. Updated 2026-12-0
 - **Backups.** Take an encrypted production backup, and verify it, before any migration or production-data operation. The runbook is in `docs/database-environments.md`.
 - **Legacy data.** Workout creation uses the authenticated user's ID. V1 workouts are never claimed automatically (no matching by email or `findFirst()`). The owner's V1 workouts were moved once with the guarded, dry-run-first `scripts/move-legacy-workouts.mjs` (#19, #22).
 - **Dependencies.** CI runs `npm audit --audit-level=high`; advisories are patched in focused PRs (#18, #23).
+- **Account data.** Signed-in users can export their workouts as CSV (free text is escaped against spreadsheet formulas) and delete their account. Both act only on the session's user; deletion also requires a same-origin request and typed confirmation, and runs in one transaction (#38).
 - **Secrets.** Production secrets live only in Vercel environment variables; local ones live in git-ignored `.env.local`.
 
 ## Known gaps

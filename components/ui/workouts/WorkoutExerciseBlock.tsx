@@ -1,6 +1,7 @@
 "use client";
 
 import WorkoutSetRow from "@/components/ui/workouts/WorkoutSetRow";
+import { describeSets, type LastPerformance } from "@/lib/last-performance";
 import type {
   ExerciseOption,
   WorkoutFormExercise,
@@ -22,6 +23,8 @@ type WorkoutExerciseBlockProps = {
   onRemoveSet: (exerciseIndex: number, setIndex: number) => void;
   onRemoveExercise: (exerciseIndex: number) => void;
   canRemoveExercise: boolean;
+  lastPerformance?: LastPerformance;
+  onFillFromLast: (exerciseIndex: number) => void;
 };
 
 export default function WorkoutExerciseBlock({
@@ -34,6 +37,8 @@ export default function WorkoutExerciseBlock({
   onRemoveSet,
   onRemoveExercise,
   canRemoveExercise,
+  lastPerformance,
+  onFillFromLast,
 }: WorkoutExerciseBlockProps) {
   return (
     <section className="rounded-2xl bg-gray-800 p-3 sm:p-4">
@@ -64,11 +69,28 @@ export default function WorkoutExerciseBlock({
         </button>
       </div>
 
+      {lastPerformance ? (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <p className="min-w-0 text-sm text-gray-400">
+            Last time ({lastPerformance.dateLabel}):{" "}
+            <span className="text-gray-200">{describeSets(lastPerformance.sets)}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => onFillFromLast(exerciseIndex)}
+            className="min-h-11 shrink-0 rounded-lg border border-blue-500/50 px-3 text-sm font-medium text-blue-300 transition hover:bg-blue-500/10"
+          >
+            Same as last time
+          </button>
+        </div>
+      ) : null}
+
       <div className="mt-4 space-y-3">
         {exercise.sets.map((set, setIndex) => (
           <WorkoutSetRow
             key={setIndex}
             set={set}
+            hint={lastPerformance?.sets[setIndex]}
             setIndex={setIndex}
             onChange={(currentSetIndex, field, value) =>
               onSetChange(exerciseIndex, currentSetIndex, field, value)

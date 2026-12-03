@@ -2,6 +2,9 @@ import Navbar from "@/components/ui/Navbar";
 import WorkoutForm from "@/components/ui/workouts/WorkoutForm";
 import prisma from "@/lib/prisma";
 import { requirePageUserId } from "@/lib/auth-user";
+import { listUserProgressWorkouts } from "@/lib/workout-read";
+import { buildLastPerformances } from "@/lib/last-performance";
+import { workoutDateFormatter } from "@/lib/formatters";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -15,8 +18,12 @@ async function getExercises() {
 }
 
 export default async function NewWorkoutPage() {
-  await requirePageUserId();
-  const exercises = await getExercises();
+  const userId = await requirePageUserId();
+  const [exercises, history] = await Promise.all([
+    getExercises(),
+    listUserProgressWorkouts(prisma, userId),
+  ]);
+  const lastPerformances = buildLastPerformances(history, (date) => workoutDateFormatter.format(date));
 
   return (
     <>
@@ -24,6 +31,7 @@ export default async function NewWorkoutPage() {
       <WorkoutForm
         mode="create"
         exercises={exercises}
+        lastPerformances={lastPerformances}
         initialValues={{
           date: "",
           notes: "",

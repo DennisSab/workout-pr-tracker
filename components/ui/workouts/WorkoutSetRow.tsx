@@ -12,6 +12,8 @@ type WorkoutSetRowProps = {
   ) => void;
   onRemove: (setIndex: number) => void;
   canRemove: boolean;
+  /** Last time's values for this set, shown as placeholders only. */
+  hint?: { weight: number | null; reps: number };
 };
 
 // Inputs use text-base (16px): smaller text makes iOS Safari zoom in on focus.
@@ -25,6 +27,7 @@ export default function WorkoutSetRow({
   onChange,
   onRemove,
   canRemove,
+  hint,
 }: WorkoutSetRowProps) {
   const setNumber = setIndex + 1;
   const isBodyweight = set.weight === null;
@@ -74,7 +77,7 @@ export default function WorkoutSetRow({
             <input
               aria-label={`Set ${setNumber} weight in kg`}
               inputMode="decimal"
-              placeholder="0"
+              placeholder={String(hint?.weight ?? 0)}
               value={set.weight ?? ""}
               onChange={(event) =>
                 onChange(setIndex, "weight", event.target.value)
@@ -89,7 +92,7 @@ export default function WorkoutSetRow({
           <input
             aria-label={`Set ${setNumber} reps`}
             inputMode="numeric"
-            placeholder="0"
+            placeholder={String(hint?.reps ?? 0)}
             value={set.reps}
             onChange={(event) => onChange(setIndex, "reps", event.target.value)}
             className={fieldClass}

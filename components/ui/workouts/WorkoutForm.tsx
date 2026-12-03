@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, useTransition } from "react";
 import { getLocalCalendarDate } from "@/lib/local-date";
+import { fillFromLast, rowsForExercise, type LastPerformance } from "@/lib/last-performance";
 import WorkoutExerciseBlock from "@/components/ui/workouts/WorkoutExerciseBlock";
 import type {
   ExerciseOption,
@@ -18,6 +19,8 @@ type WorkoutFormProps = {
   title: string;
   description: string;
   workoutId?: string;
+  /** Only passed when creating: shows last time's sets as hints. */
+  lastPerformances?: Record<string, LastPerformance>;
 };
 
 const emptySet = { weight: "", reps: "" };
@@ -32,6 +35,7 @@ export default function WorkoutForm({
   title,
   description,
   workoutId,
+  lastPerformances,
 }: WorkoutFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -211,8 +215,20 @@ export default function WorkoutForm({
                   updateExercise(index, (currentExercise) => ({
                     ...currentExercise,
                     exerciseId,
+                    sets: lastPerformances
+                      ? rowsForExercise(currentExercise.sets, lastPerformances[exerciseId])
+                      : currentExercise.sets,
                   }))
                 }
+                lastPerformance={lastPerformances?.[exercise.exerciseId]}
+                onFillFromLast={(index) => {
+                  const previous = lastPerformances?.[exercise.exerciseId];
+                  if (!previous) return;
+                  updateExercise(index, (currentExercise) => ({
+                    ...currentExercise,
+                    sets: fillFromLast(currentExercise.sets, previous),
+                  }));
+                }}
                 onSetChange={updateSet}
                 onAddSet={addSet}
                 onRemoveSet={removeSet}

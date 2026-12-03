@@ -28,6 +28,7 @@ Mobile-first, and installable to your phone's home screen.
 ## Features
 
 - **Log workouts.** Each workout has a date and notes, plus any number of exercises and sets. Sets are *weighted* (kg × reps) or *bodyweight* (reps).
+- **Last time at a glance.** Choosing an exercise shows your previous sets as hints, with one tap to repeat them.
 - **Personal records.** Every exercise shows its PR, and the set that set it is highlighted in the history.
 - **Progress per exercise.** PR, total volume, sets, sessions, last trained, and the change from the previous session.
 - **Charts.** Top set weight and volume over time for every exercise, with trend sparklines.

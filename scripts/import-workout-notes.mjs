@@ -97,6 +97,7 @@ export function resolveWorkouts(workouts, aliases) {
   const unknown = new Set();
   const resolved = workouts.map((workout) => {
     const nextSetNumber = new Map();
+    const orderOf = new Map(); // catalog name -> position of its first block
     const sets = [];
     for (const exercise of workout.exercises) {
       const catalogName = aliases[normalizeName(exercise.name)];
@@ -104,10 +105,11 @@ export function resolveWorkouts(workouts, aliases) {
         unknown.add(exercise.name);
         continue;
       }
+      if (!orderOf.has(catalogName)) orderOf.set(catalogName, orderOf.size);
       for (const set of exercise.sets) {
         const setNumber = (nextSetNumber.get(catalogName) ?? 0) + 1;
         nextSetNumber.set(catalogName, setNumber);
-        sets.push({ exercise: catalogName, setNumber, reps: set.reps, weight: set.weight });
+        sets.push({ exercise: catalogName, exerciseOrder: orderOf.get(catalogName), setNumber, reps: set.reps, weight: set.weight });
       }
     }
     return { date: workout.date, notes: workout.label, sets };
@@ -207,8 +209,8 @@ export async function insertWorkouts(client, userId, resolved, ids) {
     );
     for (const set of workout.sets) {
       await client.query(
-        'INSERT INTO public."WorkoutSet" (id, "workoutId", "exerciseId", "setNumber", reps, weight) VALUES ($1, $2, $3, $4, $5, $6)',
-        [randomUUID(), workoutId, ids.get(set.exercise), set.setNumber, set.reps, set.weight]
+        'INSERT INTO public."WorkoutSet" (id, "workoutId", "exerciseId", "setNumber", reps, weight, "exerciseOrder") VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [randomUUID(), workoutId, ids.get(set.exercise), set.setNumber, set.reps, set.weight, set.exerciseOrder]
       );
     }
   }

@@ -135,6 +135,7 @@ export function parseWorkoutPayload(
 
       sets.push({
         exerciseId,
+        exerciseOrder: exerciseIndex,
         setNumber,
         ...values,
       });

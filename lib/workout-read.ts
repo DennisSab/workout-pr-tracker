@@ -1,6 +1,12 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 
 type WorkoutReadClient = Pick<PrismaClient, "workout" | "exercise">;
+
+// The order exercises were done in, then sets within each exercise.
+const setsInWorkoutOrder: Prisma.WorkoutSetOrderByWithRelationInput[] = [
+  { exerciseOrder: { sort: "asc", nulls: "last" } },
+  { setNumber: "asc" },
+];
 
 export function listUserWorkouts(client: WorkoutReadClient, userId: string) {
   return client.workout.findMany({
@@ -8,7 +14,7 @@ export function listUserWorkouts(client: WorkoutReadClient, userId: string) {
     include: {
       sets: {
         include: { exercise: true },
-        orderBy: { setNumber: "asc" },
+        orderBy: setsInWorkoutOrder,
       },
     },
     orderBy: { date: "desc" },
@@ -25,7 +31,7 @@ export function findUserWorkout(
     include: {
       sets: {
         include: { exercise: true },
-        orderBy: { setNumber: "asc" },
+        orderBy: setsInWorkoutOrder,
       },
     },
   });
@@ -52,7 +58,7 @@ export function listUserProgressWorkouts(
     include: {
       sets: {
         include: { exercise: true },
-        orderBy: { setNumber: "asc" },
+        orderBy: setsInWorkoutOrder,
       },
     },
     orderBy: { date: "desc" },

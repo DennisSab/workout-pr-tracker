@@ -74,6 +74,9 @@ model WorkoutSet {
   workoutId  String
   exerciseId String
   setNumber  Int
+  /// Position of the exercise within the workout, from 0. Null only for
+  /// rows written by older code.
+  exerciseOrder Int?
   reps       Int
   weight     Float?
 

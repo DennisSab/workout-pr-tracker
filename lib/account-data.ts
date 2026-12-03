@@ -64,7 +64,7 @@ export async function listUserExportWorkouts(client: ExportClient, userId: strin
     include: {
       sets: {
         include: { exercise: true },
-        orderBy: [{ exerciseId: "asc" }, { setNumber: "asc" }],
+        orderBy: [{ exerciseOrder: { sort: "asc", nulls: "last" } }, { setNumber: "asc" }],
       },
     },
   })) as ExportWorkout[];

@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { buildWorkoutFormValues } from "@/lib/workout-validation";
 import { notFound } from "next/navigation";
 import { requirePageUserId } from "@/lib/auth-user";
+import { findUserWorkout } from "@/lib/workout-read";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -26,24 +27,7 @@ export default async function EditWorkoutPage({
         name: "asc",
       },
     }),
-    prisma.workout.findFirst({
-      where: {
-        id,
-        userId,
-      },
-      include: {
-        sets: {
-          orderBy: [
-            {
-              exerciseId: "asc",
-            },
-            {
-              setNumber: "asc",
-            },
-          ],
-        },
-      },
-    }),
+    findUserWorkout(prisma, userId, id),
   ]);
 
   if (!workout) {

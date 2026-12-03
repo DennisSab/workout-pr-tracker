@@ -23,6 +23,7 @@ export type WorkoutFormValues = {
 export type WorkoutSetInput = {
   exerciseId: string;
   setNumber: number;
+  exerciseOrder?: number;
   reps: number;
   weight: number | null;
 };

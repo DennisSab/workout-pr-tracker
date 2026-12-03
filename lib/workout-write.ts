@@ -46,6 +46,7 @@ function setData(workoutId: string, workout: ParsedWorkoutPayload) {
     workoutId,
     exerciseId: set.exerciseId,
     setNumber: set.setNumber,
+    exerciseOrder: set.exerciseOrder,
     reps: set.reps,
     weight: set.weight,
   }));

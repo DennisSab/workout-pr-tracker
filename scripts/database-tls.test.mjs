@@ -81,3 +81,35 @@ test("database connection code never disables certificate verification", async (
     assert.equal(source.includes(insecureSslMode), false);
   }
 });
+
+// #25: an empty or whitespace-only variable must count as "not set" everywhere.
+test("an empty SUPABASE_DB_CA_CERT falls back to SUPABASE_DB_CA_CERT_PATH", async () => {
+  const { mkdtemp, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const dir = await mkdtemp(join(tmpdir(), "workoutpr-ca-"));
+  const path = join(dir, "ca.crt");
+  await writeFile(path, ca);
+
+  for (const empty of ["", "   ", "\n"]) {
+    const config = verifiedPostgresConfig(connectionString, {
+      env: { SUPABASE_DB_CA_CERT: empty, SUPABASE_DB_CA_CERT_PATH: path },
+    });
+    assert.equal(config.ssl.ca, ca);
+  }
+  // And the reverse: an empty path doesn't block an inline certificate.
+  const inline = verifiedPostgresConfig(connectionString, {
+    env: { SUPABASE_DB_CA_CERT: ca, SUPABASE_DB_CA_CERT_PATH: "  " },
+  });
+  assert.equal(inline.ssl.ca, ca);
+});
+
+test("both CA variables empty still fails closed", () => {
+  assert.throws(
+    () =>
+      verifiedPostgresConfig(connectionString, {
+        env: { SUPABASE_DB_CA_CERT: " ", SUPABASE_DB_CA_CERT_PATH: "" },
+      }),
+    /CA certificate is required/
+  );
+});

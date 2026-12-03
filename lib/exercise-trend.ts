@@ -15,8 +15,6 @@ export type SessionPoint = {
   topWeight: number | null;
   /** Reps of the best set at the top weight (or best bodyweight reps). */
   topReps: number;
-  /** Best Epley estimate this session: weight × (1 + reps / 30). */
-  estimatedOneRepMax: number | null;
   /** Σ weight × reps over weighted sets. */
   volume: number | null;
   /** First session to beat every earlier session's best (weight, or reps when bodyweight-only). */
@@ -30,11 +28,6 @@ export type ExerciseTrend = {
 };
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
-
-export function estimateOneRepMax(weight: number, reps: number): number {
-  // Epley. A single rep is the lift itself.
-  return reps <= 1 ? weight : round1(weight * (1 + reps / 30));
-}
 
 export function buildExerciseTrend(sets: TrendSet[]): ExerciseTrend {
   const byWorkout = new Map<string, TrendSet[]>();
@@ -54,7 +47,6 @@ export function buildExerciseTrend(sets: TrendSet[]): ExerciseTrend {
           date: group[0].date,
           topWeight: null,
           topReps: Math.max(...group.map((set) => set.reps)),
-          estimatedOneRepMax: null,
           volume: null,
           isPersonalRecord: false,
         };
@@ -65,7 +57,6 @@ export function buildExerciseTrend(sets: TrendSet[]): ExerciseTrend {
         date: group[0].date,
         topWeight,
         topReps: Math.max(...weighted.filter((set) => set.weight === topWeight).map((set) => set.reps)),
-        estimatedOneRepMax: Math.max(...weighted.map((set) => estimateOneRepMax(set.weight, set.reps))),
         volume: round1(weighted.reduce((sum, set) => sum + set.weight * set.reps, 0)),
         isPersonalRecord: false,
       };

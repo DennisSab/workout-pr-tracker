@@ -32,10 +32,10 @@ export default function ExerciseCharts({ trend }: { trend: ExerciseTrend }) {
   return (
     <div className="grid gap-4">
       <TrendChart
-        title="Strength"
+        title="Top set per session"
         unit="kg"
-        series={["Top set", "Estimated 1RM"]}
-        points={toPoints(weighted, (s) => [s.topWeight, s.estimatedOneRepMax])}
+        series={["Top set"]}
+        points={toPoints(weighted, (s) => [s.topWeight])}
       />
       {/* A different scale, so its own chart rather than a second axis. */}
       <TrendChart title="Volume per session" unit="kg" series={["Volume"]} points={toPoints(weighted, (s) => [s.volume], { markRecords: false })} />

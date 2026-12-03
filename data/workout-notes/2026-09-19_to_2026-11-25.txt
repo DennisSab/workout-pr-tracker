@@ -1,0 +1,341 @@
+# Owner's phone notes, 19 Sep – 25 Nov 2026 (#34). Year: 2026.
+# Format: "<Month> <day> - <label>", then an exercise name, then one line per
+# set: "<reps>x<sets> <kg>". Lines starting with # are comments.
+
+September 19 - Upper
+Chest Press Machine
+15x1 30
+12x1 48
+12x1 54
+Seated Row
+12x1 90
+12x1 85
+12x1 85
+Pec Fly Machine
+12x1 50
+12x1 50
+12x1 50
+Shoulder Press
+12x1 32
+12x1 32
+12x1 32
+Cable Bicep Curl
+12x1 35
+12x1 35
+12x1 35
+Cable Tricep Pushdown
+12x1 40
+15x1 45
+
+September 22 - Push
+Dumbbell Chest Press
+12x1 30
+12x1 30
+12x1 30
+Peck Deck
+12x1 80
+15x1 80
+15x1 80
+Pec Fly Machine
+12x1 55
+12x1 55
+12x1 55
+Shoulder Press Machine
+12x1 39
+12x1 39
+12x1 39
+Seated Lateral Raise
+12x1 35
+12x1 27.5
+12x1 27.5
+
+September 23 - Pull
+Vertical Traction
+12x1 50
+12x1 50
+12x1 50
+Seated Row
+12x1 90
+12x1 85
+12x1 85
+Lat Pulldown
+12x1 45
+12x1 45
+12x1 45
+Hammer Curl
+12x1 10
+15x1 10
+
+September 26 - Upper
+Chest Press Machine
+12x1 60
+12x1 60
+12x1 66
+Pulley
+12x1 95
+12x1 95
+12x1 95
+Pec Fly
+12x1 55
+12x1 55
+12x1 55
+Bicep Curl Machine
+8x1 25
+10x1 20
+Cable Bicep Curl
+12x1 36
+12x1 36
+Rope Tricep Pushdown
+20x1 15
+12x1 20
+
+September 28 - Push
+Dumbbell Chest Press
+12x1 30
+12x1 30
+10x1 30
+Peck Deck
+12x1 80
+12x1 80
+12x1 80
+Peck Fly
+12x1 60
+12x1 60
+10x1 60
+Seated lateral Raise
+12x1 35
+12x1 27.5
+12x1 27.5
+
+September 30 - Pull
+Vertical Traction
+12x1 55
+12x1 55
+12x1 55
+Seated Row
+12x1 90
+12x1 90
+12x1 90
+Bicep Curl machine
+12x1 20
+30x1 10
+Ez Bar Bicep Curl
+15x1 15
+20x1 15
+
+October 5 - Push
+Dumbbell Chest Press
+12x1 20
+11x1 22.5
+Hammer Strength
+15x1 20
+12x1 40
+12x1 40
+Seated Lateral Raise
+12x1 35
+12x1 35
+12x1 27.5
+Peck Deck
+15x1 80
+12x1 80
+
+October 12 - Push
+Dumbbell Chest Press
+12x1 25
+12x1 25
+12x1 25
+Peck Deck
+15x1 80
+12x1 80
+10x1 80
+Peck Fly Machine
+12x1 60
+12x1 60
+12x1 60
+ISO lateral shoulder press
+12x1 40
+12x1 40
+12x1 40
+Cable Tricep Pushdown
+15x1 15
+12x1 20
+12x1 20
+
+October 20 - Push
+Chest Incline Machine
+15x1 40
+15x1 45
+15x1 50
+Iso Lateral Horizontal Bench Press
+15x1 20
+15x1 30
+15x1 32.5
+Pec Fly Machine
+12x1 50
+12x1 55
+12x1 60
+Shoulder Press Machine
+12x1 39
+12x1 39
+12x1 39
+Seated Lateral Raise
+12x1 35
+12x1 35
+12x1 27.5
+
+October 24 - Upper
+Chest Press Machine
+12x1 66
+12x1 60
+12x1 60
+Pec Fly Machine
+12x1 55
+12x1 55
+12x1 55
+Pulley
+12x1 95
+12x1 90
+12x1 85
+Bicep Curl Machine
+7x1 25
+11x1 20
+11x1 20
+Hammer Curl
+12x1 12.5
+12x1 12.5
+12x1 12.5
+
+October 26 - Push
+Iso Lateral Horizontal Bench Press
+12x1 35
+12x1 35
+12x1 35
+Pec Fly Machine
+12x1 65
+12x1 65
+12x1 65
+ISO Lateral shoulder Press
+12x1 20
+12x1 22.5
+12x1 22.5
+Seated Lateral Raise
+12x1 35
+12x1 35
+12x1 35
+Cable Tricep Pushdown
+12x1 20
+10x1 25
+12x1 20
+
+October 29 - Pull
+T-bar Row
+12x1 20
+12x1 20
+8x1 20
+Standing Multi Flight
+12x1 50
+12x1 60
+12x1 60
+Seated Row
+12x1 90
+12x1 90
+11x1 90
+Bent Over Row EZ bar
+12x1 30
+12x1 30
+12x1 30
+Bicep Curl Machine
+11x1 25
+10x1 20
+8x1 20
+Hammer Curls
+12x1 12.5
+12x1 12.5
+12x1 12.5
+
+October 31 - Upper
+Chest Press Machine
+12x1 66
+12x1 66
+12x1 66
+Seated Row
+12x1 95
+12x1 95
+12x1 95
+ISO Lateral shoulder Press
+12x1 50
+12x1 50
+15x1 60
+Seated Lateral Raise machine
+12x1 35
+12x1 35
+12x1 35
+Tricep Press
+17x1 30
+12x1 30
+
+November 2 - Push
+Iso Lateral Horizontal Bench Press
+12x1 30
+14x1 40
+12x1 42.5
+Pec Fly Machine
+12x1 70
+12x1 70
+12x1 70
+ISO Lateral shoulder Press
+12x1 30
+12x1 30
+12x1 30
+Seated lateral raise
+6x1 42.5
+12x1 35
+12x1 35
+Back Shoulder Dumbbells
+12x1 8
+12x1 8
+12x1 8
+
+November 10 - Push
+Peck Deck
+15x1 80
+15x1 80
+15x1 80
+Pec Fly Machine
+12x1 70
+12x1 70
+12x1 70
+Lateral Raise
+12x1 9
+15x1 9
+12x1 10
+Back Shoulder dumbbells
+12x1 8
+12x1 8
+12x1 8
+Tricep Extension
+12x1 39
+12x1 39
+
+November 25 - Push
+Bar Bench Press
+# Corrected with the owner on 2026-12-03: the notes said 10x1 15, 25x1 12,
+# 30x1 30. Every set was 12 reps; the kg values were right.
+12x1 15
+12x1 12
+12x1 30
+Peck Deck
+12x1 35
+12x1 45
+12x1 45
+Chest Press Machine
+12x1 59
+12x1 64
+12x1 68
+Shoulder Press
+12x1 36
+12x1 36
+12x1 36
+Rope Tricep Pushdown
+12x1 23
+12x1 23

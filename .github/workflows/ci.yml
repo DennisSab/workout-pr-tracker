@@ -4,9 +4,9 @@ name: CI
 # CI only: deployment stays with Vercel (main) for now.
 on:
   pull_request:
-    branches: [main, feat/workoutpr-v2-foundation]
+    branches: [main]
   push:
-    branches: [main, feat/workoutpr-v2-foundation]
+    branches: [main]
 
 # Least privilege: the job only needs to read the code.
 permissions:

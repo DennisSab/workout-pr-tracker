@@ -8,26 +8,18 @@ export default async function Navbar() {
 
   return (
     <header className="border-b border-gray-800 bg-gray-950 px-4 py-3 sm:px-6 sm:py-4">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <Link href="/" className="order-1 text-base font-bold text-white sm:text-xl">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
+        <Link href="/" className="text-base font-bold text-white sm:text-xl">
           Workout PR Tracker
         </Link>
 
-        <div className="order-3 w-full sm:order-2 sm:w-auto">
-          <NavigationLinks />
-        </div>
+        <NavigationLinks />
 
         {session?.user ? (
-          <div className="order-2 flex items-center gap-1 text-sm sm:order-3 sm:gap-3">
+          <div className="flex items-center gap-1 text-sm sm:gap-3">
             <span className="hidden max-w-48 truncate text-gray-300 sm:inline">
               {session.user.name ?? session.user.email ?? "Signed in"}
             </span>
-            <Link
-              href="/account"
-              className="flex min-h-11 items-center rounded-lg px-2 font-medium text-gray-300 transition hover:text-white"
-            >
-              Account
-            </Link>
             <form
               action={async () => {
                 "use server";

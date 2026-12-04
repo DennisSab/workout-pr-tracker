@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "../styles/globals.css";
+import BottomTabBar from "@/components/ui/BottomTabBar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,6 +32,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#030712",
+  // Lets the page reach the screen edges; the bottom tab bar pads itself by
+  // the home-indicator safe area.
+  viewportFit: "cover",
 };
 
 
@@ -43,6 +47,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
         {children}
+        <BottomTabBar />
       </body>
     </html>
   );

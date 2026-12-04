@@ -27,3 +27,12 @@ summary:active {
   opacity: 0.7;
   transform: scale(0.98);
 }
+
+/* Mobile bottom tab bar: keep the end of every page clear of it. Applies only
+   while the bar is on the page, so /login and /privacy are unaffected. 3.5rem
+   is the bar's height (min-h-14) and 1.5rem the pages' own bottom padding. */
+@media (max-width: 767.98px) {
+  body:has([data-bottom-tab-bar]) main {
+    padding-bottom: calc(1.5rem + 3.5rem + env(safe-area-inset-bottom));
+  }
+}

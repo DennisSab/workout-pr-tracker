@@ -43,3 +43,17 @@ test("new names don't collide with the original catalog", async () => {
   const existing = new Set(canonical.map((row) => row.name.trim().toLowerCase()));
   for (const row of rows) assert.ok(!existing.has(row.name.toLowerCase()), row.name);
 });
+
+test("#48 adds only Pull-Up, additively", async () => {
+  const source = await readFile(
+    new URL("../prisma/migrations/20261204090000_add_pull_up/migration.sql", import.meta.url),
+    "utf8"
+  );
+  const statements = source.replace(/--.*$/gm, "");
+  assert.deepEqual(
+    [...statements.matchAll(/\('[0-9a-f-]{36}',\s*'([^']+)',\s*'([^']+)'\)/g)].map((m) => [m[1], m[2]]),
+    [["Pull-Up", "Back"]]
+  );
+  assert.doesNotMatch(statements, /\b(DELETE|UPDATE|DROP|TRUNCATE|ALTER)\b/i);
+  assert.match(statements, /WHERE NOT EXISTS/i);
+});

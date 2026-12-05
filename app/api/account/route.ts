@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { POLICIES, rateLimit, userSubject } from "@/lib/rate-limit";
 import { getAuthenticatedUserId } from "@/lib/auth-user";
 import { readJsonBody, unauthorizedResponse } from "@/lib/api-responses";
 import { rejectCrossOriginRequest } from "@/lib/request-origin";
@@ -15,6 +16,11 @@ export async function DELETE(req: Request) {
   const userId = await getAuthenticatedUserId();
   if (!userId) {
     return unauthorizedResponse();
+  }
+
+  const limited = await rateLimit(prisma, POLICIES.write, userSubject(userId));
+  if (limited) {
+    return limited;
   }
 
   const body = await readJsonBody(req);

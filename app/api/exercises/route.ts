@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { POLICIES, rateLimit, userSubject } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/lib/auth-user";
 import { unauthorizedResponse } from "@/lib/api-responses";
@@ -10,6 +11,11 @@ export async function GET() {
   const userId = await getAuthenticatedUserId();
   if (!userId) {
     return unauthorizedResponse();
+  }
+
+  const limited = await rateLimit(prisma, POLICIES.read, userSubject(userId));
+  if (limited) {
+    return limited;
   }
 
   const exercises = await prisma.exercise.findMany({

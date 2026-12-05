@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = "sampanintenis@gmail.com";
-const LAST_UPDATED = "3 December 2026";
+const LAST_UPDATED = "5 December 2026";
 
 function Section({
   title,
@@ -58,6 +58,13 @@ export default function PrivacyPage() {
             <li>
               <strong className="text-white">Your session</strong>: a record
               that keeps you signed in until it expires or you sign out.
+            </li>
+            <li>
+              <strong className="text-white">Request counters</strong>: to
+              stop abuse, we count requests for a few minutes at a time. For
+              sign-in we key the count on a one-way hash of your IP address,
+              never the address itself, and delete counters within about a
+              day.
             </li>
           </ul>
         </Section>

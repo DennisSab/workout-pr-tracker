@@ -83,3 +83,13 @@ model WorkoutSet {
   workout  Workout  @relation(fields: [workoutId], references: [id])
   exercise Exercise @relation(fields: [exerciseId], references: [id])
 }
+
+/// Request counters for rate limiting (#4). Managed with raw SQL in
+/// lib/rate-limit.ts; one row per policy and subject.
+model RateLimit {
+  key         String   @id
+  windowStart DateTime @db.Timestamptz(6)
+  count       Int
+
+  @@index([windowStart])
+}

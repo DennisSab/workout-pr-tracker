@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { POLICIES, rateLimit, userSubject } from "@/lib/rate-limit";
 import { getAuthenticatedUserId } from "@/lib/auth-user";
 import { unauthorizedResponse } from "@/lib/api-responses";
 import { buildWorkoutsCsv, listUserExportWorkouts } from "@/lib/account-data";
@@ -9,6 +10,11 @@ export async function GET() {
   const userId = await getAuthenticatedUserId();
   if (!userId) {
     return unauthorizedResponse();
+  }
+
+  const limited = await rateLimit(prisma, POLICIES.export, userSubject(userId));
+  if (limited) {
+    return limited;
   }
 
   const csv = buildWorkoutsCsv(await listUserExportWorkouts(prisma, userId));

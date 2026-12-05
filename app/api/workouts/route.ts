@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { POLICIES, rateLimit, userSubject } from "@/lib/rate-limit";
 import { parseWorkoutPayload } from "@/lib/workout-validation";
 import {
   createWorkout,
@@ -17,6 +18,11 @@ export async function GET() {
     return unauthorizedResponse();
   }
 
+  const limited = await rateLimit(prisma, POLICIES.read, userSubject(userId));
+  if (limited) {
+    return limited;
+  }
+
   const workouts = await listUserWorkouts(prisma, userId);
 
   return NextResponse.json(workouts);
@@ -31,6 +37,11 @@ export async function POST(req: Request) {
   const userId = await getAuthenticatedUserId();
   if (!userId) {
     return unauthorizedResponse();
+  }
+
+  const limited = await rateLimit(prisma, POLICIES.write, userSubject(userId));
+  if (limited) {
+    return limited;
   }
 
   const body = await readJsonBody(req);

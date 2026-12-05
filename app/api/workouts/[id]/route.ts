@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { POLICIES, rateLimit, userSubject } from "@/lib/rate-limit";
 import { parseWorkoutPayload } from "@/lib/workout-validation";
 import {
   deleteWorkout as deleteWorkoutRecord,
@@ -28,6 +29,11 @@ export async function GET(
   if (!userId) {
     return unauthorizedResponse();
   }
+
+  const limited = await rateLimit(prisma, POLICIES.read, userSubject(userId));
+  if (limited) {
+    return limited;
+  }
   const { id } = await context.params;
 
   const workout = await findUserWorkout(prisma, userId, id);
@@ -51,6 +57,11 @@ export async function PUT(
   const userId = await getAuthenticatedUserId();
   if (!userId) {
     return unauthorizedResponse();
+  }
+
+  const limited = await rateLimit(prisma, POLICIES.write, userSubject(userId));
+  if (limited) {
+    return limited;
   }
   const { id } = await context.params;
   const body = await readJsonBody(req);
@@ -93,6 +104,11 @@ export async function DELETE(
   const userId = await getAuthenticatedUserId();
   if (!userId) {
     return unauthorizedResponse();
+  }
+
+  const limited = await rateLimit(prisma, POLICIES.write, userSubject(userId));
+  if (limited) {
+    return limited;
   }
   const { id } = await context.params;
 

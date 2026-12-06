@@ -50,6 +50,7 @@ Mobile-first, and installable to your phone's home screen.
 | Data | [Prisma 7](https://www.prisma.io) with the `pg` driver adapter, PostgreSQL on [Supabase](https://supabase.com) (EU) |
 | Hosting | [Vercel](https://vercel.com): production deploys from `main` |
 | CI | GitHub Actions: lint, typecheck, tests, build, dependency audit |
+| Container | Multi-stage Docker image (standalone Next.js, non-root, health check), see [`docs/docker.md`](docs/docker.md) |
 | Tests | Node's built-in test runner (`node --test`) |
 
 ## Architecture

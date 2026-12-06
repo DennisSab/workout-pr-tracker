@@ -165,3 +165,27 @@ test("every state-changing API handler calls the origin guard first", async () =
   }
   assert.ok(writeHandlers >= 4, `expected ≥4 write handlers, found ${writeHandlers}`);
 });
+
+// #54: self-hosted, the server's own URL is its bind address (0.0.0.0:3000),
+// not the address the browser used. The browser-set Host header (and the
+// proxy's X-Forwarded-Proto) give the real origin.
+test("a container behind a port mapping accepts its own browser origin", () => {
+  const req = request("POST", { host: "localhost:3200", origin: "http://localhost:3200", "sec-fetch-site": "same-origin" }, "http://0.0.0.0:3000/api/workouts");
+  assert.equal(isSameOriginRequest(req), true);
+});
+
+test("behind a TLS-terminating proxy, X-Forwarded-Proto gives the scheme", () => {
+  const headers = { host: "workoutpr.example", "x-forwarded-proto": "https", origin: APP, "sec-fetch-site": "same-origin" };
+  assert.equal(isSameOriginRequest(request("POST", headers, "http://10.0.0.5:3000/api/workouts")), true);
+  assert.equal(isSameOriginRequest(request("POST", { ...headers, "x-forwarded-proto": "https, http" }, "http://10.0.0.5:3000/api/workouts")), true);
+});
+
+test("the Host-based origin still rejects other sites", () => {
+  for (const origin of ["https://evil.example", "http://workoutpr.example", "https://workoutpr.example.evil.example"]) {
+    const req = request("POST", { host: "workoutpr.example", "x-forwarded-proto": "https", origin }, "http://10.0.0.5:3000/api/workouts");
+    assert.equal(isSameOriginRequest(req), false, origin);
+  }
+  // An odd forwarded scheme is ignored rather than trusted.
+  const odd = request("POST", { host: "workoutpr.example", "x-forwarded-proto": "javascript", origin: "javascript://workoutpr.example" }, "http://10.0.0.5:3000/api/workouts");
+  assert.equal(isSameOriginRequest(odd), false);
+});

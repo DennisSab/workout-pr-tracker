@@ -1,8 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
+  // A self-contained server in .next/standalone for the Docker image (#54).
+  // Vercel ignores this and builds as usual.
+  output: "standalone",
 };
 
 export default nextConfig;

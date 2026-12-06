@@ -1,0 +1,26 @@
+# Keep the build context small and free of secrets.
+# Secrets and local config: never in an image.
+.env*
+!.env.example
+*.pem
+*.crt
+*.key
+.vercel
+
+# Rebuilt inside the image.
+node_modules
+.next
+out
+coverage
+*.tsbuildinfo
+
+# Not needed to build or run the app.
+.git
+.github
+.claude
+docs
+data
+scripts
+*.md
+Dockerfile
+.dockerignore

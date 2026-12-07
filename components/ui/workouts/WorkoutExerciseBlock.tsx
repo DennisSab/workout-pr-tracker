@@ -13,6 +13,7 @@ type WorkoutExerciseBlockProps = {
   exercise: WorkoutFormExercise;
   exerciseIndex: number;
   exerciseOptions: ExerciseOption[];
+  onCreateExercise: (name: string, muscleGroup: string) => Promise<ExerciseOption>;
   onExerciseChange: (exerciseIndex: number, exerciseId: string) => void;
   onSetChange: (
     exerciseIndex: number,
@@ -32,6 +33,7 @@ export default function WorkoutExerciseBlock({
   exercise,
   exerciseIndex,
   exerciseOptions,
+  onCreateExercise,
   onExerciseChange,
   onSetChange,
   onAddSet,
@@ -48,6 +50,7 @@ export default function WorkoutExerciseBlock({
           label={`Exercise ${exerciseIndex + 1}`}
           value={exercise.exerciseId}
           options={exerciseOptions}
+          onCreate={onCreateExercise}
           onChange={(exerciseId) => onExerciseChange(exerciseIndex, exerciseId)}
         />
 

@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import type { ParsedWorkoutPayload } from "@/lib/workout-validation";
+import { visibleTo } from "@/lib/exercise-catalog";
 
 type TransactionalPrismaClient = {
   $transaction<T>(
@@ -24,13 +25,16 @@ export class WorkoutNotFoundError extends Error {
   }
 }
 
+// An exercise counts only if this user may see it: shared, or their own.
+// Another account's private exercise is treated as unknown.
 async function assertExerciseReferences(
   transaction: Prisma.TransactionClient,
-  workout: ParsedWorkoutPayload
+  workout: ParsedWorkoutPayload,
+  userId: string
 ) {
   const exerciseIds = [...new Set(workout.sets.map((set) => set.exerciseId))];
   const exercises = await transaction.exercise.findMany({
-    where: { id: { in: exerciseIds } },
+    where: { AND: [{ id: { in: exerciseIds } }, visibleTo(userId)] },
     select: { id: true },
   });
   const existingIds = new Set(exercises.map((exercise) => exercise.id));
@@ -58,7 +62,7 @@ export async function createWorkout(
   workout: ParsedWorkoutPayload
 ) {
   return client.$transaction(async (transaction) => {
-    await assertExerciseReferences(transaction, workout);
+    await assertExerciseReferences(transaction, workout, userId);
 
     const createdWorkout = await transaction.workout.create({
       data: {
@@ -90,7 +94,7 @@ export async function updateWorkout(
     });
     if (!existingWorkout) throw new WorkoutNotFoundError();
 
-    await assertExerciseReferences(transaction, workout);
+    await assertExerciseReferences(transaction, workout, userId);
 
     await transaction.workout.update({
       where: { id: workoutId },
@@ -145,8 +149,8 @@ export async function createWorkoutSet(
     });
     if (!workout) throw new WorkoutNotFoundError();
 
-    const exercise = await transaction.exercise.findUnique({
-      where: { id: set.exerciseId },
+    const exercise = await transaction.exercise.findFirst({
+      where: { AND: [{ id: set.exerciseId }, visibleTo(userId)] },
       select: { id: true },
     });
     if (!exercise) throw new InvalidExerciseReferencesError([set.exerciseId]);

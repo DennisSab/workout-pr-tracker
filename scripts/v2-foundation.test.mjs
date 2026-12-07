@@ -57,10 +57,17 @@ function transactionalClient({ failSetWrite = false } = {}) {
       const pending = structuredClone(state);
       const transaction = {
         exercise: {
+          // Since #59 the id filter is combined with the visibility rule:
+          // { AND: [{ id: { in } }, { OR: [...] }] }. Only "exercise-1" exists.
           async findMany({ where }) {
-            return where.id.in
+            const ids = where.AND?.[0]?.id?.in ?? where.id.in;
+            return ids
               .filter((id) => id === "exercise-1")
               .map((id) => ({ id }));
+          },
+          async findFirst({ where }) {
+            const id = where.AND?.[0]?.id;
+            return id === "exercise-1" ? { id } : null;
           },
           async findUnique({ where }) {
             return where.id === "exercise-1" ? { id: where.id } : null;

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = "sampanintenis@gmail.com";
-const LAST_UPDATED = "5 December 2026";
+const LAST_UPDATED = "7 December 2026";
 
 function Section({
   title,
@@ -53,7 +53,8 @@ export default function PrivacyPage() {
             <li>
               <strong className="text-white">What you log</strong>: your
               workouts, including dates, notes, exercises, sets, repetitions and
-              weights.
+              weights, and any exercises you add yourself (only you can see
+              those).
             </li>
             <li>
               <strong className="text-white">Your session</strong>: a record
@@ -106,7 +107,7 @@ export default function PrivacyPage() {
           <p>
             When signed in, the Account page lets you download your workouts as a
             spreadsheet file, or delete your account. Deleting removes your
-            account, sign-in details, workouts and sets from the app&apos;s
+            account, sign-in details, workouts, sets and your own exercises from the app&apos;s
             database right away. Copies in encrypted backups are not edited and
             are only used to recover from a failure.
           </p>

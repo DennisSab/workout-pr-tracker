@@ -53,3 +53,9 @@ test("search does not change the caller's list", () => {
   searchExercises(catalog, "p");
   assert.deepEqual(catalog, copy);
 });
+
+test("the user's own exercises come first, in their own group", () => {
+  const withOwn = [...catalog, { id: "9", name: "Cable Fly", muscleGroup: "Chest", custom: true }];
+  assert.deepEqual(view(searchExercises(withOwn, "fly")), ["My exercises: Cable Fly", "Chest: Pec Fly Machine"]);
+  assert.equal(searchExercises(withOwn, "")[0].group, "My exercises");
+});

@@ -30,7 +30,7 @@ const subscribeToLocalDate = () => () => {};
 
 export default function WorkoutForm({
   mode,
-  exercises,
+  exercises: initialExercises,
   initialValues,
   submitLabel,
   title,
@@ -44,6 +44,30 @@ export default function WorkoutForm({
   const saving = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [values, setValues] = useState<WorkoutFormValues>(initialValues);
+  // Own exercises created from the picker are added here, so every exercise
+  // block on the form sees them straight away.
+  const [exercises, setExercises] = useState<ExerciseOption[]>(initialExercises);
+
+  // Creates a private exercise. If it already exists (shared or own), the
+  // server returns that one instead and we use it.
+  async function createExercise(name: string, muscleGroup: string): Promise<ExerciseOption> {
+    const response = await fetch("/api/exercises", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, muscleGroup }),
+    }).catch(() => null);
+    const body = (await response?.json().catch(() => null)) as
+      | { exercise?: ExerciseOption; error?: string }
+      | null;
+    if (!response || (!response.ok && response.status !== 409) || !body?.exercise) {
+      throw new Error(body?.error ?? "Couldn't create the exercise. Try again.");
+    }
+    const exercise = body.exercise;
+    setExercises((current) =>
+      current.some((option) => option.id === exercise.id) ? current : [...current, exercise]
+    );
+    return exercise;
+  }
   const localDefaultDate = useSyncExternalStore(
     subscribeToLocalDate,
     getLocalCalendarDate,
@@ -224,6 +248,7 @@ export default function WorkoutForm({
                 exercise={exercise}
                 exerciseIndex={exerciseIndex}
                 exerciseOptions={exercises}
+                onCreateExercise={createExercise}
                 onExerciseChange={(index, exerciseId) =>
                   updateExercise(index, (currentExercise) => ({
                     ...currentExercise,

@@ -3,24 +3,18 @@ import WorkoutForm from "@/components/ui/workouts/WorkoutForm";
 import prisma from "@/lib/prisma";
 import { requirePageUserId } from "@/lib/auth-user";
 import { listUserProgressWorkouts } from "@/lib/workout-read";
+import { listExerciseOptions } from "@/lib/exercise-catalog";
 import { buildLastPerformances } from "@/lib/last-performance";
 import { workoutDateFormatter } from "@/lib/formatters";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-async function getExercises() {
-  return prisma.exercise.findMany({
-    orderBy: {
-      name: "asc",
-    },
-  });
-}
 
 export default async function NewWorkoutPage() {
   const userId = await requirePageUserId();
   const [exercises, history] = await Promise.all([
-    getExercises(),
+    listExerciseOptions(prisma, userId),
     listUserProgressWorkouts(prisma, userId),
   ]);
   const lastPerformances = buildLastPerformances(history, (date) => workoutDateFormatter.format(date));

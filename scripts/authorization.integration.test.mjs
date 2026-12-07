@@ -46,6 +46,8 @@ function initialState() {
     exercises: [
       { id: "bench", name: "Bench Press", muscleGroup: "Chest" },
       { id: "pullup", name: "Pull Up", muscleGroup: "Back" },
+      // #59: User B's private exercise. User A must never see or use it.
+      { id: "b-secret", name: "B Secret Move", muscleGroup: "Back", ownerId: USER_B },
     ],
     workouts: [
       {
@@ -107,14 +109,29 @@ function isolatedClient({ failSetWrite = false } = {}) {
     };
   }
 
+  // Enough of Prisma's where syntax for the exercise queries: id, id.in,
+  // ownerId (incl. null), AND and OR.
+  function matchesWhere(row, where = {}) {
+    return Object.entries(where).every(([key, condition]) => {
+      if (key === "AND") return condition.every((part) => matchesWhere(row, part));
+      if (key === "OR") return condition.some((part) => matchesWhere(row, part));
+      const value = row[key] ?? null;
+      if (condition !== null && typeof condition === "object" && "in" in condition) return condition.in.includes(value);
+      return value === condition;
+    });
+  }
+
   function delegates(source) {
     return {
       exercise: {
-        async findMany({ where } = {}) {
-          const ids = where?.id?.in;
+        async findMany({ where, select } = {}) {
           return source.exercises
-            .filter((exercise) => !ids || ids.includes(exercise.id))
-            .map(({ id }) => ({ id }));
+            .filter((exercise) => matchesWhere(exercise, where))
+            .map((exercise) => (select ? Object.fromEntries(Object.keys(select).map((k) => [k, exercise[k] ?? null])) : { id: exercise.id }));
+        },
+        async findFirst(args) {
+          const exercise = source.exercises.find((row) => matchesWhere(row, args.where));
+          return exercise ? this.findUnique({ ...args, where: { id: exercise.id } }) : null;
         },
         async findUnique({ where, include }) {
           const exercise = source.exercises.find(({ id }) => id === where.id);
@@ -202,6 +219,9 @@ function isolatedClient({ failSetWrite = false } = {}) {
       },
       findUnique(args) {
         return delegates(state).exercise.findUnique(args);
+      },
+      findFirst(args) {
+        return delegates(state).exercise.findFirst(args);
       },
     },
     workout: {
@@ -303,37 +323,83 @@ test("the workout item route exposes no legacy destructive POST handler", async 
   assert.match(source, /export async function DELETE\s*\(/);
 });
 
-test("the shared exercise catalog route is read-only and requires a session", async () => {
+test("the exercise route can't change the shared catalog and requires a session", async () => {
   const source = await readFile(
     new URL("../app/api/exercises/route.ts", import.meta.url),
     "utf8"
   );
-  for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+  for (const method of ["PUT", "PATCH", "DELETE"]) {
     assert.doesNotMatch(
       source,
       new RegExp(`export\\s+(async\\s+)?(function|const)\\s+${method}\\b`),
-      `${method} must not be exported from the exercise catalog route`
+      `${method} must not be exported from the exercise route`
     );
   }
   assert.match(source, /export async function GET\s*\(/);
-  assert.match(source, /if \(!userId\) \{\s*return unauthorizedResponse\(\);/);
+  // POST only creates a private exercise for the session user (#59).
+  assert.match(source, /export async function POST\s*\(/);
+  assert.match(source, /createCustomExercise\(prisma, userId, parsed\.data\)/);
+  assert.equal((source.match(/if \(!userId\) \{\s*return unauthorizedResponse\(\);/g) ?? []).length, 2);
 });
 
-test("no application code can write to the shared exercise catalog", async () => {
+test("exercise writes exist only for a user's private exercises", async () => {
   const { readdir } = await import("node:fs/promises");
-  const writes = /\.exercise\.(create|createMany|createManyAndReturn|upsert|update|updateMany|delete|deleteMany)\s*\(/;
+  const writes = /\.exercise\.(create|createMany|createManyAndReturn|upsert|update|updateMany|delete|deleteMany)\s*\(/g;
+  // The shared catalog changes only through migrations; app code may only
+  // create the session user's own exercise or delete them with the account.
+  const allowed = {
+    "lib/exercise-catalog.ts": [/\.exercise\.create\(\{\s*data: \{ name: input\.name, muscleGroup: input\.muscleGroup, ownerId: userId \}/],
+    "lib/account-data.ts": [/\.exercise\.deleteMany\(\{ where: \{ ownerId: userId \} \}\)/],
+  };
   const offenders = [];
 
   for (const dir of ["app", "components", "lib"]) {
     const root = new URL(`../${dir}/`, import.meta.url);
     for (const entry of await readdir(root, { recursive: true })) {
       if (!/\.(ts|tsx|mjs|js)$/.test(entry)) continue;
+      const file = `${dir}/${entry}`;
       const source = await readFile(new URL(entry, root), "utf8");
-      if (writes.test(source)) offenders.push(`${dir}/${entry}`);
+      const found = source.match(writes)?.length ?? 0;
+      if (found === 0) continue;
+      const patterns = allowed[file];
+      if (!patterns || found !== patterns.length || !patterns.every((pattern) => pattern.test(source))) {
+        offenders.push(file);
+      }
     }
   }
 
-  assert.deepEqual(offenders, [], "catalog writes belong in scripts/sync-exercise-catalog.mjs");
+  assert.deepEqual(offenders, [], "only user-scoped private exercise writes are allowed");
+});
+
+test("User A can't list, log, add a set to, or open User B's private exercise", async () => {
+  const { listExerciseOptions } = await import("../lib/exercise-catalog.ts");
+  const { InvalidExerciseReferencesError } = await import("../lib/workout-write.ts");
+  const client = isolatedClient();
+
+  const aSees = (await listExerciseOptions(client, USER_A)).map(({ id }) => id);
+  assert.ok(!aSees.includes("b-secret"), "A's list must not include B's exercise");
+  assert.ok(aSees.includes("bench") && aSees.includes("pullup"), "A still sees the shared catalog");
+  const bSees = await listExerciseOptions(client, USER_B);
+  assert.deepEqual(bSees.find(({ id }) => id === "b-secret"), { id: "b-secret", name: "B Secret Move", muscleGroup: "Back", custom: true });
+
+  await assert.rejects(
+    createWorkout(client, USER_A, { date: new Date(2026, 10, 9, 12), notes: null, sets: [{ exerciseId: "b-secret", setNumber: 1, reps: 5, weight: 10 }] }),
+    InvalidExerciseReferencesError
+  );
+  await assert.rejects(
+    updateWorkout(client, USER_A, "workout-a", { date: new Date(2026, 10, 2, 12), notes: null, sets: [{ exerciseId: "b-secret", setNumber: 1, reps: 5, weight: 10 }] }),
+    InvalidExerciseReferencesError
+  );
+  await assert.rejects(
+    createWorkoutSet(client, USER_A, { workoutId: "workout-a", exerciseId: "b-secret", setNumber: 2, reps: 5, weight: 10 }),
+    InvalidExerciseReferencesError
+  );
+  assert.equal(await findUserExerciseDetails(client, USER_A, "b-secret"), null);
+  assert.equal(client.state.sets.filter(({ exerciseId }) => exerciseId === "b-secret").length, 0, "nothing was written");
+
+  // B can use their own exercise.
+  await createWorkout(client, USER_B, { date: new Date(2026, 10, 9, 12), notes: null, sets: [{ exerciseId: "b-secret", setNumber: 1, reps: 5, weight: 10 }] });
+  assert.equal((await findUserExerciseDetails(client, USER_B, "b-secret")).sets.length, 1);
 });
 
 test("dashboard, history, calendar, progress, and exercise details isolate users", async () => {

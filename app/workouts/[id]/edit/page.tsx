@@ -5,6 +5,7 @@ import { buildWorkoutFormValues } from "@/lib/workout-validation";
 import { notFound } from "next/navigation";
 import { requirePageUserId } from "@/lib/auth-user";
 import { findUserWorkout } from "@/lib/workout-read";
+import { listExerciseOptions } from "@/lib/exercise-catalog";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -22,11 +23,7 @@ export default async function EditWorkoutPage({
   const userId = await requirePageUserId();
 
   const [exercises, workout] = await Promise.all([
-    prisma.exercise.findMany({
-      orderBy: {
-        name: "asc",
-      },
-    }),
+    listExerciseOptions(prisma, userId),
     findUserWorkout(prisma, userId, id),
   ]);
 

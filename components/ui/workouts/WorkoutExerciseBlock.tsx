@@ -1,5 +1,6 @@
 "use client";
 
+import ExercisePicker from "@/components/ui/workouts/ExercisePicker";
 import WorkoutSetRow from "@/components/ui/workouts/WorkoutSetRow";
 import { describeSets, type LastPerformance } from "@/lib/last-performance";
 import type {
@@ -43,21 +44,12 @@ export default function WorkoutExerciseBlock({
   return (
     <section className="rounded-2xl bg-gray-800 p-3 sm:p-4">
       <div className="flex items-center justify-between gap-3">
-        <select
+        <ExercisePicker
+          label={`Exercise ${exerciseIndex + 1}`}
           value={exercise.exerciseId}
-          onChange={(event) =>
-            onExerciseChange(exerciseIndex, event.target.value)
-          }
-          aria-label={`Exercise ${exerciseIndex + 1}`}
-          className="min-h-11 w-full min-w-0 rounded-lg bg-gray-700 px-3 text-base text-white outline-none ring-1 ring-transparent transition focus:ring-blue-500"
-        >
-          <option value="">Select Exercise</option>
-          {exerciseOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.name}
-            </option>
-          ))}
-        </select>
+          options={exerciseOptions}
+          onChange={(exerciseId) => onExerciseChange(exerciseIndex, exerciseId)}
+        />
 
         <button
           type="button"

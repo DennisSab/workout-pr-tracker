@@ -15,6 +15,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   workouts      Workout[]
+  exercises     Exercise[]
 }
 
 model Account {
@@ -57,7 +58,14 @@ model Exercise {
   id          String       @id @default(uuid())
   name        String
   muscleGroup String
+  /// Null for the shared catalog; set for an account's private exercise.
+  /// A partial unique index on (ownerId, lower(btrim(name))) lives in the
+  /// 20261207120000_add_custom_exercises migration.
+  ownerId     String?
+  owner       User?        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   sets        WorkoutSet[]
+
+  @@index([ownerId])
 }
 
 model Workout {

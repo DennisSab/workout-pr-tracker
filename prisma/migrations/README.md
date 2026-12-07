@@ -36,3 +36,11 @@ are untouched. `scripts/sync-exercise-catalog.mjs` and
 `scripts/canonical-exercises.json` describe the one-time initial catalog used
 by the historical import; add later catalog changes as additive migrations
 like this one.
+
+# Custom exercises
+
+`20261207120000_add_custom_exercises` (#59) adds a nullable `Exercise.ownerId`
+(FK to `User`, cascade on delete) and a partial unique index on
+`("ownerId", lower(btrim(name))) WHERE "ownerId" IS NOT NULL`. Prisma's schema
+language can't express that index, so it lives only in this migration. Don't
+let `prisma migrate dev` drop it as drift.

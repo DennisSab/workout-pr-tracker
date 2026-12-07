@@ -70,14 +70,15 @@ export async function listUserExportWorkouts(client: ExportClient, userId: strin
   })) as ExportWorkout[];
 }
 
-// Removes the user and everything that belongs to them, all or nothing. The
-// shared exercise catalog is left alone. Workout foreign keys don't cascade,
-// so children go first.
+// Removes the user and everything that belongs to them, all or nothing. Workout foreign keys don't cascade,
+// so children go first. Private exercises are the user's; shared ones stay.
 export async function deleteUserAccount(client: DeletionClient, userId: string) {
   if (!userId) throw new Error("A user id is required.");
   return client.$transaction(async (transaction) => {
     const sets = await transaction.workoutSet.deleteMany({ where: { workout: { userId } } });
     const workouts = await transaction.workout.deleteMany({ where: { userId } });
+    // Private exercises; their sets went with the workouts above.
+    await transaction.exercise.deleteMany({ where: { ownerId: userId } });
     await transaction.session.deleteMany({ where: { userId } });
     await transaction.account.deleteMany({ where: { userId } });
     await transaction.user.delete({ where: { id: userId } });

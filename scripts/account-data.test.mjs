@@ -41,6 +41,7 @@ function recordingClient(calls) {
   const transaction = {
     workoutSet: { deleteMany: record("workoutSet", "deleteMany") },
     workout: { deleteMany: record("workout", "deleteMany") },
+    exercise: { deleteMany: record("exercise", "deleteMany") },
     session: { deleteMany: record("session", "deleteMany") },
     account: { deleteMany: record("account", "deleteMany") },
     user: { delete: record("user", "delete") },
@@ -54,6 +55,7 @@ test("deletion removes only this user's rows, children first, in one transaction
   assert.deepEqual(calls, [
     ["workoutSet", "deleteMany", { workout: { userId: "me" } }],
     ["workout", "deleteMany", { userId: "me" }],
+    ["exercise", "deleteMany", { ownerId: "me" }],
     ["session", "deleteMany", { userId: "me" }],
     ["account", "deleteMany", { userId: "me" }],
     ["user", "delete", { id: "me" }],

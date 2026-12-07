@@ -5,6 +5,8 @@ export type SearchableExercise = {
   id: string;
   name: string;
   muscleGroup?: string;
+  /** Shown in the "My exercises" group, before the shared catalog. */
+  custom?: boolean;
 };
 
 export type ExerciseGroup<T extends SearchableExercise> = {
@@ -12,9 +14,10 @@ export type ExerciseGroup<T extends SearchableExercise> = {
   exercises: T[];
 };
 
-// Muscle groups in the order people usually think of them; anything else
-// (or missing) goes after these, alphabetically.
-const GROUP_ORDER = ["Chest", "Back", "Shoulders", "Biceps", "Triceps", "Legs"];
+// The user's own exercises first, then muscle groups in the order people
+// usually think of them; anything else (or missing) after, alphabetically.
+export const MY_EXERCISES = "My exercises";
+const GROUP_ORDER = [MY_EXERCISES, "Chest", "Back", "Shoulders", "Biceps", "Triceps", "Legs", "Core"];
 const OTHER = "Other";
 
 /** Lowercase, hyphens/underscores as spaces, single spaces, trimmed. */
@@ -54,7 +57,7 @@ export function searchExercises<T extends SearchableExercise>(
   const groups = new Map<string, T[]>();
   for (const exercise of exercises) {
     if (!matches(exercise.name, query)) continue;
-    const group = exercise.muscleGroup?.trim() || OTHER;
+    const group = exercise.custom ? MY_EXERCISES : exercise.muscleGroup?.trim() || OTHER;
     groups.set(group, [...(groups.get(group) ?? []), exercise]);
   }
 

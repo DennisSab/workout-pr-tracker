@@ -2,6 +2,8 @@ export type ExerciseOption = {
   id: string;
   name: string;
   muscleGroup?: string;
+  /** The user's own private exercise (#59). */
+  custom?: boolean;
 };
 
 export type WorkoutFormSet = {

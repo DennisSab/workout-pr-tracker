@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
+import { visibleTo } from "@/lib/exercise-catalog";
 
 type WorkoutReadClient = Pick<PrismaClient, "workout" | "exercise">;
 
@@ -70,8 +71,8 @@ export function findUserExerciseDetails(
   userId: string,
   exerciseId: string
 ) {
-  return client.exercise.findUnique({
-    where: { id: exerciseId },
+  return client.exercise.findFirst({
+    where: { AND: [{ id: exerciseId }, visibleTo(userId)] },
     include: {
       sets: {
         where: { workout: { userId } },

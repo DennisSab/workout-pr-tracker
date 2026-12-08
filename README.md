@@ -28,6 +28,8 @@ Mobile-first, and installable to your phone's home screen.
 ## Features
 
 - **Log workouts.** Each workout has a date and notes, plus any number of exercises and sets. Sets are *weighted* (kg × reps) or *bodyweight* (reps).
+- **Fast exercise search.** Type a few letters to find an exercise; results are grouped by muscle group.
+- **Your own exercises.** Missing one? Create it from the search box. It is private to your account.
 - **Last time at a glance.** Choosing an exercise shows your previous sets as hints, with one tap to repeat them.
 - **Personal records.** Every exercise shows its PR, and the set that set it is highlighted in the history.
 - **Progress per exercise.** PR, total volume, sets, sessions, last trained, and the change from the previous session.
@@ -83,7 +85,9 @@ flowchart LR
 |---|---|
 | Per-user authorization on every workout and set read/write, with cross-user tests | [`scripts/authorization.integration.test.mjs`](scripts/authorization.integration.test.mjs), [`scripts/v2-foundation.test.mjs`](scripts/v2-foundation.test.mjs) |
 | CSRF protection: state-changing API requests must be same-origin, and a structural test fails if a new write handler skips the check | [#14](https://github.com/DennisSab/workout-pr-tracker/pull/14), [`lib/request-origin.ts`](lib/request-origin.ts) |
-| Shared exercise catalog is read-only over HTTP | [`docs/security.md`](docs/security.md) |
+| Shared exercise catalog is read-only over HTTP; custom exercises are private to their owner, with cross-user tests | [`lib/exercise-catalog.ts`](lib/exercise-catalog.ts), [#60](https://github.com/DennisSab/workout-pr-tracker/pull/60) |
+| Row Level Security on every table, and no Supabase Data API access for `anon`/`authenticated` | [#52](https://github.com/DennisSab/workout-pr-tracker/pull/52) |
+| Rate limiting on API and auth routes (Postgres counter, hashed IPs) | [`lib/rate-limit.ts`](lib/rate-limit.ts), [#53](https://github.com/DennisSab/workout-pr-tracker/pull/53) |
 | Database TLS verified against Supabase's CA; fails closed if the CA is missing | [`lib/postgres-tls.mjs`](lib/postgres-tls.mjs) |
 | Guarded database scripts: write operations refuse anything but the declared development project | [`scripts/database-safety.mjs`](scripts/database-safety.mjs), [`docs/database-environments.md`](docs/database-environments.md) |
 | Encrypted production backup before every production change, with a tested restore runbook; data moves use dry run, explicit approval and a single transaction | [#22](https://github.com/DennisSab/workout-pr-tracker/pull/22), [backup runbook](docs/database-environments.md#production-backup-and-tested-restore-runbook) |
@@ -140,10 +144,12 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`fea
 
 ## Roadmap
 
-- [ ] Rate limiting on API and auth routes ([#4](https://github.com/DennisSab/workout-pr-tracker/issues/4))
+- [x] Rate limiting on API and auth routes ([#4](https://github.com/DennisSab/workout-pr-tracker/issues/4))
+- [x] Production Docker image ([#54](https://github.com/DennisSab/workout-pr-tracker/issues/54))
+- [ ] Rename and delete your own exercises ([#61](https://github.com/DennisSab/workout-pr-tracker/issues/61))
 - [ ] Error tracking with Sentry ([#24](https://github.com/DennisSab/workout-pr-tracker/issues/24))
 - [ ] Custom domain and a dedicated production OAuth client ([#20](https://github.com/DennisSab/workout-pr-tracker/issues/20))
-- [ ] DevOps track: Docker → GHCR → Terraform → Kubernetes → Argo CD → observability
+- [ ] DevOps track: GHCR → Terraform → Kubernetes → Argo CD → observability
 
 ## License
 

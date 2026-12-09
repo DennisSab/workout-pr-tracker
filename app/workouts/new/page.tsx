@@ -5,6 +5,7 @@ import { requirePageUserId } from "@/lib/auth-user";
 import { listUserProgressWorkouts } from "@/lib/workout-read";
 import { listExerciseOptions } from "@/lib/exercise-catalog";
 import { buildLastPerformances } from "@/lib/last-performance";
+import { buildRecentWorkouts } from "@/lib/recent-workouts";
 import { draftStorageKey } from "@/lib/workout-draft";
 import { workoutDateFormatter } from "@/lib/formatters";
 
@@ -19,6 +20,7 @@ export default async function NewWorkoutPage() {
     listUserProgressWorkouts(prisma, userId),
   ]);
   const lastPerformances = buildLastPerformances(history, (date) => workoutDateFormatter.format(date));
+  const recentWorkouts = buildRecentWorkouts(history, (date) => workoutDateFormatter.format(date));
 
   return (
     <>
@@ -28,6 +30,7 @@ export default async function NewWorkoutPage() {
         draftKey={draftStorageKey(userId)}
         exercises={exercises}
         lastPerformances={lastPerformances}
+        recentWorkouts={recentWorkouts}
         initialValues={{
           date: "",
           notes: "",

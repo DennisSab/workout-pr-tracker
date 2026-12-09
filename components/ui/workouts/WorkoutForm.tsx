@@ -6,6 +6,8 @@ import Spinner from "@/components/ui/Spinner";
 import { getLocalCalendarDate } from "@/lib/local-date";
 import { fillFromLast, rowsForExercise, type LastPerformance } from "@/lib/last-performance";
 import WorkoutExerciseBlock from "@/components/ui/workouts/WorkoutExerciseBlock";
+import LastWorkoutsDialog from "@/components/ui/workouts/LastWorkoutsDialog";
+import type { RecentWorkout } from "@/lib/recent-workouts";
 import {
   deviceStorage,
   readDraft,
@@ -30,6 +32,8 @@ type WorkoutFormProps = {
   workoutId?: string;
   /** Only passed when creating: shows last time's sets as hints. */
   lastPerformances?: Record<string, LastPerformance>;
+  /** Only passed when creating: the "Last workouts" pop-up (#67). */
+  recentWorkouts?: RecentWorkout[];
   /** Where this form's unsaved draft is kept on the device (#65). */
   draftKey: string;
 };
@@ -47,6 +51,7 @@ export default function WorkoutForm({
   description,
   workoutId,
   lastPerformances,
+  recentWorkouts,
   draftKey,
 }: WorkoutFormProps) {
   const router = useRouter();
@@ -142,6 +147,30 @@ export default function WorkoutForm({
       ...currentValues,
       exercises: [...currentValues.exercises, { ...emptyExercise, sets: [{ ...emptySet }] }],
     }));
+  }
+
+  // From the "Last workouts" pop-up: fill the last block if it is still
+  // empty, otherwise add a new one, then bring it into view.
+  function addExerciseFromHistory(exerciseId: string) {
+    setValues((currentValues) => {
+      const exercises = [...currentValues.exercises];
+      const last = exercises.at(-1);
+      const lastIsEmpty =
+        last && last.exerciseId === "" && last.sets.every((set) => !set.weight && !set.reps);
+      const base = lastIsEmpty ? last.sets : [{ ...emptySet }];
+      const block = {
+        exerciseId,
+        sets: lastPerformances ? rowsForExercise(base, lastPerformances[exerciseId]) : base,
+      };
+      if (lastIsEmpty) exercises[exercises.length - 1] = block;
+      else exercises.push(block);
+      return { ...currentValues, exercises };
+    });
+    requestAnimationFrame(() => {
+      document
+        .querySelector("[data-exercise-block]:last-child")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }
 
   function removeExercise(exerciseIndex: number) {
@@ -312,38 +341,48 @@ export default function WorkoutForm({
             </div>
           </section>
 
+          {recentWorkouts && recentWorkouts.length > 0 ? (
+            <LastWorkoutsDialog
+              workouts={recentWorkouts}
+              todayNotes={values.notes}
+              todayExerciseIds={values.exercises.map((exercise) => exercise.exerciseId)}
+              onAdd={addExerciseFromHistory}
+            />
+          ) : null}
+
           <div className="space-y-4">
             {values.exercises.map((exercise, exerciseIndex) => (
-              <WorkoutExerciseBlock
-                key={exerciseIndex}
-                exercise={exercise}
-                exerciseIndex={exerciseIndex}
-                exerciseOptions={exercises}
-                onCreateExercise={createExercise}
-                onExerciseChange={(index, exerciseId) =>
-                  updateExercise(index, (currentExercise) => ({
-                    ...currentExercise,
-                    exerciseId,
-                    sets: lastPerformances
-                      ? rowsForExercise(currentExercise.sets, lastPerformances[exerciseId])
-                      : currentExercise.sets,
-                  }))
-                }
-                lastPerformance={lastPerformances?.[exercise.exerciseId]}
-                onFillFromLast={(index) => {
-                  const previous = lastPerformances?.[exercise.exerciseId];
-                  if (!previous) return;
-                  updateExercise(index, (currentExercise) => ({
-                    ...currentExercise,
-                    sets: fillFromLast(currentExercise.sets, previous),
-                  }));
-                }}
-                onSetChange={updateSet}
-                onAddSet={addSet}
-                onRemoveSet={removeSet}
-                onRemoveExercise={removeExercise}
-                canRemoveExercise={values.exercises.length > 1}
-              />
+              <div key={exerciseIndex} data-exercise-block className="scroll-mt-20">
+                <WorkoutExerciseBlock
+                  exercise={exercise}
+                  exerciseIndex={exerciseIndex}
+                  exerciseOptions={exercises}
+                  onCreateExercise={createExercise}
+                  onExerciseChange={(index, exerciseId) =>
+                    updateExercise(index, (currentExercise) => ({
+                      ...currentExercise,
+                      exerciseId,
+                      sets: lastPerformances
+                        ? rowsForExercise(currentExercise.sets, lastPerformances[exerciseId])
+                        : currentExercise.sets,
+                    }))
+                  }
+                  lastPerformance={lastPerformances?.[exercise.exerciseId]}
+                  onFillFromLast={(index) => {
+                    const previous = lastPerformances?.[exercise.exerciseId];
+                    if (!previous) return;
+                    updateExercise(index, (currentExercise) => ({
+                      ...currentExercise,
+                      sets: fillFromLast(currentExercise.sets, previous),
+                    }));
+                  }}
+                  onSetChange={updateSet}
+                  onAddSet={addSet}
+                  onRemoveSet={removeSet}
+                  onRemoveExercise={removeExercise}
+                  canRemoveExercise={values.exercises.length > 1}
+                />
+              </div>
             ))}
           </div>
 

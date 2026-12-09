@@ -5,6 +5,7 @@ import { requirePageUserId } from "@/lib/auth-user";
 import { listUserProgressWorkouts } from "@/lib/workout-read";
 import { listExerciseOptions } from "@/lib/exercise-catalog";
 import { buildLastPerformances } from "@/lib/last-performance";
+import { draftStorageKey } from "@/lib/workout-draft";
 import { workoutDateFormatter } from "@/lib/formatters";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,7 @@ export default async function NewWorkoutPage() {
       <Navbar />
       <WorkoutForm
         mode="create"
+        draftKey={draftStorageKey(userId)}
         exercises={exercises}
         lastPerformances={lastPerformances}
         initialValues={{

@@ -1,11 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Spinner from "@/components/ui/Spinner";
 import { getLocalCalendarDate } from "@/lib/local-date";
 import { fillFromLast, rowsForExercise, type LastPerformance } from "@/lib/last-performance";
 import WorkoutExerciseBlock from "@/components/ui/workouts/WorkoutExerciseBlock";
+import {
+  deviceStorage,
+  readDraft,
+  removeDraft,
+  restoreDraftValues,
+  shouldKeepDraft,
+  writeDraft,
+} from "@/lib/workout-draft";
 import type {
   ExerciseOption,
   WorkoutFormSet,
@@ -22,6 +30,8 @@ type WorkoutFormProps = {
   workoutId?: string;
   /** Only passed when creating: shows last time's sets as hints. */
   lastPerformances?: Record<string, LastPerformance>;
+  /** Where this form's unsaved draft is kept on the device (#65). */
+  draftKey: string;
 };
 
 const emptySet = { weight: "", reps: "" };
@@ -37,6 +47,7 @@ export default function WorkoutForm({
   description,
   workoutId,
   lastPerformances,
+  draftKey,
 }: WorkoutFormProps) {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
@@ -73,6 +84,44 @@ export default function WorkoutForm({
     getLocalCalendarDate,
     () => initialValues.date
   );
+
+  // Draft autosave (#65). iOS closes the app in the background, so every
+  // change is copied to the device, and the copy is read back here.
+  const [draftChecked, setDraftChecked] = useState(false);
+  const [restoredAt, setRestoredAt] = useState<number | null>(null);
+
+  useEffect(() => {
+    // The device's storage only exists in the browser, after the first render.
+    const draft = readDraft(deviceStorage(), draftKey, Date.now());
+    if (draft) {
+      const known = new Set(initialExercises.map((exercise) => exercise.id));
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from device storage
+      setValues(restoreDraftValues(draft.values, known));
+      setRestoredAt(draft.savedAt);
+    } else {
+      // Too old or unreadable: clear it so it doesn't linger on the device.
+      removeDraft(deviceStorage(), draftKey);
+    }
+    setDraftChecked(true);
+  }, [draftKey, initialExercises]);
+
+  useEffect(() => {
+    // Wait for the restore above, or it would overwrite the draft it reads.
+    if (!draftChecked || saving.current) return;
+    if (shouldKeepDraft(values, initialValues)) {
+      // Pin the date to the day the workout started, so a draft restored
+      // after midnight still lands on the right day.
+      writeDraft(deviceStorage(), draftKey, { ...values, date: values.date || localDefaultDate }, Date.now());
+    } else {
+      removeDraft(deviceStorage(), draftKey);
+    }
+  }, [draftChecked, draftKey, initialValues, localDefaultDate, values]);
+
+  function discardDraft() {
+    removeDraft(deviceStorage(), draftKey);
+    setValues(initialValues);
+    setRestoredAt(null);
+  }
 
   function updateExercise(
     exerciseIndex: number,
@@ -186,6 +235,9 @@ export default function WorkoutForm({
       return;
     }
 
+    // Saved on the server, so the copy on the device is no longer needed.
+    removeDraft(deviceStorage(), draftKey);
+
     // Stay in the saving state until the next page replaces this one.
     router.push("/workouts");
     router.refresh();
@@ -198,6 +250,25 @@ export default function WorkoutForm({
           <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
           <p className="mt-2 text-gray-400">{description}</p>
         </div>
+
+        {restoredAt !== null ? (
+          <div
+            role="status"
+            className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-500/40 bg-blue-500/10 px-4 py-3 text-sm text-blue-100"
+          >
+            <span>
+              Restored your unsaved workout (last change{" "}
+              {new Date(restoredAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}).
+            </span>
+            <button
+              type="button"
+              onClick={discardDraft}
+              className="min-h-11 rounded-lg border border-blue-400/40 px-3 font-medium text-blue-100 transition hover:bg-blue-500/20"
+            >
+              Discard
+            </button>
+          </div>
+        ) : null}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <section className="rounded-2xl bg-gray-800 p-4">

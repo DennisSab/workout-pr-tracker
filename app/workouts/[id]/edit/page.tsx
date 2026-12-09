@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { requirePageUserId } from "@/lib/auth-user";
 import { findUserWorkout } from "@/lib/workout-read";
 import { listExerciseOptions } from "@/lib/exercise-catalog";
+import { draftStorageKey } from "@/lib/workout-draft";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -37,6 +38,7 @@ export default async function EditWorkoutPage({
       <WorkoutForm
         mode="edit"
         workoutId={workout.id}
+        draftKey={draftStorageKey(userId, workout.id)}
         exercises={exercises}
         initialValues={buildWorkoutFormValues({
           date: workout.date,

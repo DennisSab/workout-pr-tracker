@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = "sampanintenis@gmail.com";
-const LAST_UPDATED = "7 December 2026";
+const LAST_UPDATED = "9 December 2026";
 
 function Section({
   title,
@@ -100,6 +100,13 @@ export default function PrivacyPage() {
           <p>
             We use one essential cookie to keep you signed in. There are no
             advertising, analytics or tracking cookies.
+          </p>
+          <p className="mt-3">
+            While you log a workout, an unsaved copy is kept in your browser&apos;s
+            storage on your own device, so it isn&apos;t lost if your phone closes the
+            app. It never leaves your device, and it is removed when you save or
+            discard the workout, or when you delete your account. A copy older than
+            three days is never restored.
           </p>
         </Section>
 

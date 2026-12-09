@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { deviceStorage, removeAllDrafts } from "@/lib/workout-draft";
 
 const CONFIRMATION = "DELETE";
 
@@ -21,6 +22,8 @@ export default function DeleteAccountForm() {
         body: JSON.stringify({ confirm: value }),
       });
       if (!response.ok) throw new Error();
+      // Unsaved workout drafts on this phone belong to the deleted account too.
+      removeAllDrafts(deviceStorage());
       // A full load, so nothing cached from the deleted account stays around.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/login");

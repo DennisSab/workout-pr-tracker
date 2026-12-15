@@ -7,7 +7,7 @@ import { getLocalCalendarDate } from "@/lib/local-date";
 import { fillFromLast, rowsForExercise, type LastPerformance } from "@/lib/last-performance";
 import WorkoutExerciseBlock from "@/components/ui/workouts/WorkoutExerciseBlock";
 import LastWorkoutsDialog from "@/components/ui/workouts/LastWorkoutsDialog";
-import type { RecentWorkout } from "@/lib/recent-workouts";
+import { appendExercises, type RecentWorkout } from "@/lib/recent-workouts";
 import {
   deviceStorage,
   readDraft,
@@ -149,27 +149,18 @@ export default function WorkoutForm({
     }));
   }
 
-  // From the "Last workouts" pop-up: fill the last block if it is still
-  // empty, otherwise add a new one, then bring it into view.
-  function addExerciseFromHistory(exerciseId: string) {
-    setValues((currentValues) => {
-      const exercises = [...currentValues.exercises];
-      const last = exercises.at(-1);
-      const lastIsEmpty =
-        last && last.exerciseId === "" && last.sets.every((set) => !set.weight && !set.reps);
-      const base = lastIsEmpty ? last.sets : [{ ...emptySet }];
-      const block = {
-        exerciseId,
-        sets: lastPerformances ? rowsForExercise(base, lastPerformances[exerciseId]) : base,
-      };
-      if (lastIsEmpty) exercises[exercises.length - 1] = block;
-      else exercises.push(block);
-      return { ...currentValues, exercises };
-    });
+  // From the "Last workouts" pop-up: one exercise or all of them, filling
+  // the empty block first, then bring the first added one into view.
+  function addExercisesFromHistory(exerciseIds: string[]) {
+    const { exercises, firstAdded } = appendExercises(values.exercises, exerciseIds, (base, exerciseId) =>
+      lastPerformances ? rowsForExercise(base, lastPerformances[exerciseId]) : base
+    );
+    if (firstAdded === -1) return;
+    setValues((currentValues) => ({ ...currentValues, exercises }));
     requestAnimationFrame(() => {
       document
-        .querySelector("[data-exercise-block]:last-child")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        .querySelectorAll("[data-exercise-block]")
+        [firstAdded]?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
 
@@ -346,7 +337,7 @@ export default function WorkoutForm({
               workouts={recentWorkouts}
               todayNotes={values.notes}
               todayExerciseIds={values.exercises.map((exercise) => exercise.exerciseId)}
-              onAdd={addExerciseFromHistory}
+              onAdd={addExercisesFromHistory}
             />
           ) : null}
 

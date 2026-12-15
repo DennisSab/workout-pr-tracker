@@ -89,3 +89,33 @@ export function suggestedWorkoutIndex(
   });
   return best;
 }
+
+type FormExercise = { exerciseId: string; sets: Array<{ weight: string | null; reps: string }> };
+
+/**
+ * Adds exercises from a previous workout to today's form, in order, skipping
+ * ones already there. An untouched empty block at the end is filled first
+ * instead of being left blank. `shapeSets` gives each new block its rows
+ * (the last-time hints). Returns the new list and where the first added
+ * block is, for scrolling.
+ */
+export function appendExercises<T extends FormExercise>(
+  exercises: T[],
+  exerciseIds: string[],
+  shapeSets: (base: T["sets"], exerciseId: string) => T["sets"]
+): { exercises: T[]; firstAdded: number } {
+  const present = new Set(exercises.map((exercise) => exercise.exerciseId).filter(Boolean));
+  const toAdd = [...new Set(exerciseIds)].filter((id) => id && !present.has(id));
+  const next = [...exercises];
+  const last = next.at(-1);
+  const lastIsEmpty =
+    !!last && last.exerciseId === "" && last.sets.every((set) => !set.weight && !set.reps);
+  if (lastIsEmpty) next.pop();
+  const firstAdded = toAdd.length === 0 ? -1 : next.length;
+  for (const [index, exerciseId] of toAdd.entries()) {
+    const base = index === 0 && lastIsEmpty ? last.sets : ([{ weight: "", reps: "" }] as T["sets"]);
+    next.push({ exerciseId, sets: shapeSets(base, exerciseId) } as T);
+  }
+  if (toAdd.length === 0 && lastIsEmpty) next.push(last);
+  return { exercises: next, firstAdded };
+}

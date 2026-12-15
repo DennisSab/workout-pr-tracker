@@ -82,3 +82,27 @@ test("the pop-up is a dialog of buttons, never a nested form", async () => {
   assert.match(page, /listUserProgressWorkouts\(prisma, userId\)/);
   assert.match(page, /buildRecentWorkouts\(history/);
 });
+
+test("Add all: adds what's missing, in order, filling the empty block first", async () => {
+  const { appendExercises } = await import("../lib/recent-workouts.ts");
+  const hint = (base, id) => [{ weight: "", reps: "" }, ...(id === "chest" ? [{ weight: "", reps: "" }] : [])].slice(0, Math.max(base.length, id === "chest" ? 2 : 1));
+  const blank = [{ exerciseId: "", sets: [{ weight: "", reps: "" }] }];
+
+  const fromBlank = appendExercises(blank, ["chest", "fly", "dips"], hint);
+  assert.deepEqual(fromBlank.exercises.map((e) => e.exerciseId), ["chest", "fly", "dips"], "empty block reused, no blank left");
+  assert.equal(fromBlank.firstAdded, 0);
+  assert.equal(fromBlank.exercises[0].sets.length, 2, "rows shaped by last-time hints");
+
+  const typed = [{ exerciseId: "chest", sets: [{ weight: "30", reps: "12" }] }];
+  const fromTyped = appendExercises(typed, ["chest", "fly", "fly", ""], hint);
+  assert.deepEqual(fromTyped.exercises.map((e) => e.exerciseId), ["chest", "fly"], "skips present, duplicates and blanks");
+  assert.equal(fromTyped.exercises[0], typed[0], "existing block untouched");
+  assert.equal(fromTyped.firstAdded, 1);
+
+  const nothing = appendExercises(blank, ["", ""], hint);
+  assert.equal(nothing.firstAdded, -1);
+  assert.deepEqual(nothing.exercises, blank, "nothing to add leaves the form as it was");
+
+  const halfTyped = [{ exerciseId: "", sets: [{ weight: "40", reps: "" }] }];
+  assert.deepEqual(appendExercises(halfTyped, ["fly"], hint).exercises.map((e) => e.exerciseId), ["", "fly"], "a block with typed values is never overwritten");
+});

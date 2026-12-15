@@ -8,7 +8,7 @@ type LastWorkoutsDialogProps = {
   workouts: RecentWorkout[];
   todayNotes: string;
   todayExerciseIds: string[];
-  onAdd: (exerciseId: string) => void;
+  onAdd: (exerciseIds: string[]) => void;
 };
 
 /**
@@ -30,6 +30,7 @@ export default function LastWorkoutsDialog({
 
   const workout = workouts[Math.min(index, workouts.length - 1)];
   const doneToday = new Set(todayExerciseIds);
+  const missing = workout.exercises.filter((exercise) => !doneToday.has(exercise.id));
   const older = index < workouts.length - 1;
   const newer = index > 0;
 
@@ -116,7 +117,7 @@ export default function LastWorkoutsDialog({
                     <button
                       type="button"
                       onClick={() => {
-                        onAdd(exercise.id);
+                        onAdd([exercise.id]);
                         dialog.current?.close();
                       }}
                       aria-label={`Add ${exercise.name}`}
@@ -130,6 +131,22 @@ export default function LastWorkoutsDialog({
               );
             })}
           </ol>
+
+          {missing.length > 1 ? (
+            <div className="border-t border-gray-800 p-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onAdd(missing.map((exercise) => exercise.id));
+                  dialog.current?.close();
+                }}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 font-semibold text-white transition hover:bg-blue-700"
+              >
+                <Plus aria-hidden="true" size={18} />
+                Add all {missing.length}
+              </button>
+            </div>
+          ) : null}
 
           <p className="border-t border-gray-800 px-4 py-2 text-center text-xs text-gray-500">
             {index + 1} of {workouts.length}

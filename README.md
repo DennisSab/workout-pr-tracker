@@ -31,7 +31,7 @@ Mobile-first, and installable to your phone's home screen.
 - **Fast exercise search.** Type a few letters to find an exercise; results are grouped by muscle group.
 - **Your own exercises.** Missing one? Create it from the search box. It is private to your account.
 - **Last time at a glance.** Choosing an exercise shows your previous sets as hints, with one tap to repeat them.
-- **Last workouts.** A pop-up shows what you did last time on the same kind of day (e.g. Push), in order, so you know what comes next. One tap adds an exercise.
+- **Last workouts.** A pop-up shows what you did last time on the same kind of day (e.g. Push), in order, so you know what comes next. One tap adds an exercise, or **Add all** starts the whole workout.
 - **Never lose a workout in progress.** Every change is kept on your phone until you save, so it survives iOS closing the app in the background.
 - **Personal records.** Every exercise shows its PR, and the set that set it is highlighted in the history.
 - **Progress per exercise.** PR, total volume, sets, sessions, last trained, and the change from the previous session.

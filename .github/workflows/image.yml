@@ -1,0 +1,94 @@
+name: Image
+
+# Builds the production image (Dockerfile), scans it with Trivy, and pushes it
+# to GitHub Container Registry. Part of #55 / #76.
+#   Pull requests: build, scan, smoke test. Nothing is pushed.
+#   Pushes to main: the same, plus push as ghcr.io/<owner>/workout-pr-tracker:sha-<full commit SHA>.
+# The workflow never pushes a moving tag such as `latest`, so a SHA tag always
+# points to the same code. Vercel still deploys production; this image is not deployed yet.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Least privilege at workflow level. The job adds packages:write below.
+permissions:
+  contents: read
+
+# On a PR, a newer push cancels the stale run. Never cancel a run on main,
+# so every merged commit gets its image.
+concurrency:
+  group: image-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  image:
+    name: Build, scan, push
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      # Same pinned checkout action as ci.yml.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # GHCR image names must be lowercase, even though the GitHub owner is "DennisSab".
+      - name: Set image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/workout-pr-tracker" >> "$GITHUB_ENV"
+
+      - name: Build image
+        run: docker build -t "$IMAGE:sha-$GITHUB_SHA" .
+
+      # Gate: fails on CRITICAL vulnerabilities that have a fix available.
+      # Trivy image is pinned by digest, as the base images are.
+      - name: Trivy scan (gate, CRITICAL with fix)
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            "$IMAGE:sha-$GITHUB_SHA"
+
+      # Report only: HIGH findings are printed in the log but do not fail the build yet.
+      - name: Trivy scan (report, HIGH)
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --scanners vuln --severity HIGH --ignore-unfixed --exit-code 0 \
+            "$IMAGE:sha-$GITHUB_SHA"
+
+      # Starts the image and checks /healthz. The app does not connect to a
+      # database on that route, so placeholder values are enough.
+      - name: Smoke test (healthz)
+        run: |
+          docker run -d --name smoke -p 3000:3000 \
+            -e DATABASE_URL=postgresql://ci:ci@localhost:5432/ci \
+            -e AUTH_SECRET=ci-placeholder-not-a-secret \
+            "$IMAGE:sha-$GITHUB_SHA"
+          for _ in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:3000/healthz >/dev/null; then
+              echo "healthz OK"
+              docker rm -f smoke >/dev/null
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "healthz did not respond"
+          docker logs smoke
+          exit 1
+
+      - name: Log in to GHCR
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Push SHA-tagged image
+        if: github.event_name == 'push'
+        run: docker push "$IMAGE:sha-$GITHUB_SHA"

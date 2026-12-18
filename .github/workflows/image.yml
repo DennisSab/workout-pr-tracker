@@ -71,7 +71,7 @@ jobs:
             -e DATABASE_URL=postgresql://ci:ci@localhost:5432/ci \
             -e AUTH_SECRET=ci-placeholder-not-a-secret \
             "$IMAGE:sha-$GITHUB_SHA"
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if curl -fs http://127.0.0.1:3000/healthz >/dev/null; then
               echo "healthz OK"
               docker rm -f smoke >/dev/null

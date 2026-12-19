@@ -11,7 +11,8 @@ docker build -t workoutpr .
 ```
 
 - Multi-stage: `npm ci` → `prisma generate` + `next build` → runtime with only `.next/standalone`, `.next/static` and `public`
-- Base image pinned by digest (`node:22.22.2-bookworm-slim`)
+- Base image pinned by digest (`node:22.24.0-bookworm-slim`)
+- npm is removed from the runtime stage: the server only runs `node server.js`, so npm and its bundled dependencies would only add vulnerabilities
 - `.dockerignore` keeps `.env*`, certificates, `.git`, docs, data and scripts out of the build context
 - The build uses placeholder `DATABASE_URL` / CA / `AUTH_SECRET` values in one `RUN` step only; nothing connects to a database and nothing secret ends up in the image
 

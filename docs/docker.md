@@ -16,6 +16,18 @@ docker build -t workoutpr .
 - `.dockerignore` keeps `.env*`, certificates, `.git`, docs, data and scripts out of the build context
 - The build uses placeholder `DATABASE_URL` / CA / `AUTH_SECRET` values in one `RUN` step only; nothing connects to a database and nothing secret ends up in the image
 
+## Published image
+
+CI (`.github/workflows/image.yml`) builds the same image on every pull request and push to `main`:
+
+- **Pull requests:** build, scan and smoke test (`/healthz`). Nothing is pushed.
+- **`main`:** the same, then push to `ghcr.io/dennissab/workout-pr-tracker:sha-<full commit SHA>`. Tags are immutable commit SHAs, never `latest`.
+- **Scan:** Trivy fails the job on CRITICAL vulnerabilities that have a fix, and reports HIGH ones without failing.
+
+```bash
+docker pull ghcr.io/dennissab/workout-pr-tracker:sha-<commit SHA>
+```
+
 ## Run
 
 All configuration comes from environment variables at runtime:

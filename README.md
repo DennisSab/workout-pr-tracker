@@ -54,7 +54,7 @@ Mobile-first, and installable to your phone's home screen.
 | Data | [Prisma 7](https://www.prisma.io) with the `pg` driver adapter, PostgreSQL on [Supabase](https://supabase.com) (EU) |
 | Hosting | [Vercel](https://vercel.com): production deploys from `main` |
 | CI | GitHub Actions: lint, typecheck, tests, build, dependency audit |
-| Container | Multi-stage Docker image (standalone Next.js, non-root, health check), see [`docs/docker.md`](docs/docker.md) |
+| Container | Multi-stage Docker image (standalone Next.js, non-root, health check), published to GHCR from `main` with SHA tags and a Trivy scan, see [`docs/docker.md`](docs/docker.md) |
 | Tests | Node's built-in test runner (`node --test`) |
 
 ## Architecture
@@ -151,7 +151,8 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`fea
 - [ ] Rename and delete your own exercises ([#61](https://github.com/DennisSab/workout-pr-tracker/issues/61))
 - [ ] Error tracking with Sentry ([#24](https://github.com/DennisSab/workout-pr-tracker/issues/24))
 - [ ] Custom domain and a dedicated production OAuth client ([#20](https://github.com/DennisSab/workout-pr-tracker/issues/20))
-- [ ] DevOps track: GHCR → Terraform → Kubernetes → Argo CD → observability
+- [x] Image published to GHCR from CI, scanned with Trivy ([#76](https://github.com/DennisSab/workout-pr-tracker/issues/76))
+- [ ] DevOps track: Kubernetes (local kind cluster first) → Helm → Argo CD → observability → Terraform ([#55](https://github.com/DennisSab/workout-pr-tracker/issues/55))
 
 ## License
 

@@ -11,9 +11,22 @@ docker build -t workoutpr .
 ```
 
 - Multi-stage: `npm ci` → `prisma generate` + `next build` → runtime with only `.next/standalone`, `.next/static` and `public`
-- Base image pinned by digest (`node:22.22.2-bookworm-slim`)
+- Base image pinned by digest (`node:22.24.0-bookworm-slim`)
+- npm is removed from the runtime stage: the server only runs `node server.js`, so npm and its bundled dependencies would only add vulnerabilities
 - `.dockerignore` keeps `.env*`, certificates, `.git`, docs, data and scripts out of the build context
 - The build uses placeholder `DATABASE_URL` / CA / `AUTH_SECRET` values in one `RUN` step only; nothing connects to a database and nothing secret ends up in the image
+
+## Published image
+
+CI (`.github/workflows/image.yml`) builds the same image on every pull request and push to `main`:
+
+- **Pull requests:** build, scan and smoke test (`/healthz`). Nothing is pushed.
+- **`main`:** the same, then push to `ghcr.io/dennissab/workout-pr-tracker:sha-<full commit SHA>`. Tags are immutable commit SHAs, never `latest`.
+- **Scan:** Trivy fails the job on CRITICAL vulnerabilities that have a fix, and reports HIGH ones without failing.
+
+```bash
+docker pull ghcr.io/dennissab/workout-pr-tracker:sha-<commit SHA>
+```
 
 ## Run
 

@@ -1,6 +1,6 @@
 # Security
 
-Current state of WorkoutPR's security controls and known gaps. Updated 2026-12-12.
+Current state of WorkoutPR's security controls and known gaps. Updated 2026-12-23.
 
 ## In place
 
@@ -15,6 +15,7 @@ Current state of WorkoutPR's security controls and known gaps. Updated 2026-12-1
 - **Account data.** Signed-in users can export their workouts as CSV (free text is escaped against spreadsheet formulas) and delete their account. Both act only on the session's user; deletion also requires a same-origin request and typed confirmation, and runs in one transaction (#38).
 - **Rate limiting.** Every API route is limited per signed-in user (writes 30 / 10 min, JSON reads 120 / min, CSV export 10 / hour), and the Auth.js routes per client IP (30 / 10 min). Over the limit the route returns `429` with `Retry-After`. Counters live in the `RateLimit` table (one atomic upsert per request, so limits hold across serverless instances), with IPs stored only as a truncated SHA-256 hash and rows older than a day pruned. Each limit can be changed with `RATE_LIMIT_WRITE`, `RATE_LIMIT_READ`, `RATE_LIMIT_EXPORT` or `RATE_LIMIT_AUTH` as `limit/seconds`. Windows are fixed, so a burst straddling a window boundary can reach up to twice the limit. If the counter can't be reached, requests are allowed rather than failing the app (#4).
 - **Workout drafts on the device.** While a workout is being logged, the form keeps an unsaved copy in the browser's `localStorage` so iOS closing the app doesn't lose it (#65). Keys are per user and per form (`workoutpr:draft:<userId>:new` or `:edit:<workoutId>`), so another account on the same phone never sees it. Drafts are validated on read (unknown format, oversized or older than three days are ignored), never leave the device, and are removed after a successful save, on Discard, and when the account is deleted. Storage errors (private mode, full storage) never break the form. Tested in `scripts/workout-draft.test.mjs`.
+- **Last workouts.** The *Last workouts* pop-up (#67) is built from the same user-scoped history read as the last-time hints (`listUserProgressWorkouts(prisma, userId)`), so it adds no new query or API and can only show the signed-in user's own workouts.
 - **Secrets.** Production secrets live only in Vercel environment variables; local ones live in git-ignored `.env.local`.
 
 ## Known gaps
